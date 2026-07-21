@@ -1,0 +1,295 @@
+/* ============================================================
+   CREDIT'S TOMAS — Pantalla de inicio (Pantalla 0)
+   MISMO ADN VISUAL QUE CREDIT · AMPA. El CSS es idéntico al de
+   AMPA: mismos tokens, tipografía, sombras, radios, componentes,
+   animaciones y microinteracciones. Lo ÚNICO que cambia es el
+   color principal: donde AMPA usa morado, aquí es dorado.
+   Los créditos internos conservan su color (verde/morado) mediante
+   variables locales --c/--c2/--cdeep/--csoft.
+   Solo diseño · sin JavaScript · datos ficticios.
+   ============================================================ */
+
+/* ---------- Tokens de identidad (el DORADO es el protagonista) ---------- */
+:root{
+  --bg:#FAF7F0;               /* marfil muy suave (equivalente al lavanda de AMPA) */
+  --surface:#FFFFFF;
+  --surface-2:#FDFBF5;
+  --ink:#2A2010;
+  --ink-soft:#6B5D45;
+  --ink-faint:#9C8F76;
+  --line:#EFE8D6;
+  --oro:#B8860B;             /* dorado premium principal (equivale a --morado) */
+  --oro-2:#E0A82E;           /* dorado claro para gradientes (equivale a --morado-2) */
+  --oro-deep:#5C3D0A;        /* profundidad de la tarjeta héroe (equivale a --morado-deep) */
+  --oro-soft:#FBF1D8;        /* fondos suaves (equivale a --morado-soft) */
+  --champan:#EAD08A;         /* acentos delicados (equivale a --lila) */
+  --ok:#12996E;
+  --ok-soft:#E3F6EE;
+  --danger:#C2410C;
+  --danger-soft:#FDEEE4;
+  --shadow-card:0 1px 2px rgba(92,61,10,.05),0 10px 28px rgba(92,61,10,.08);
+  --shadow-hero:0 18px 48px rgba(70,46,6,.32);
+  --radius:20px;
+  --radius-sm:14px;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+html[data-theme="dark"]{
+  --bg:#1A1206;
+  --surface:#241A0A;
+  --surface-2:#1F1607;
+  --ink:#FBF4E4;
+  --ink-soft:#D6C7A8;
+  --ink-faint:#A6976F;
+  --line:#3A2C12;
+  --oro:#E0A82E;
+  --oro-2:#C88A16;
+  --oro-deep:#2A1D06;
+  --oro-soft:#33260F;
+  --champan:#6B5220;
+  --ok:#31C593;
+  --ok-soft:#153A2E;
+  --danger:#F0906B;
+  --danger-soft:#3C2317;
+  --shadow-card:0 1px 2px rgba(0,0,0,.3),0 10px 28px rgba(0,0,0,.4);
+  --shadow-hero:0 18px 48px rgba(0,0,0,.55);
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{
+  font-family:var(--font);
+  background:var(--bg);
+  color:var(--ink);
+  line-height:1.45;
+  min-height:100vh;
+  padding-bottom:0;
+  padding-bottom:env(safe-area-inset-bottom);
+  transition:background .3s ease,color .3s ease;
+}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+a{color:inherit;text-decoration:none}
+/* Foco accesible (reglas separadas: un pseudo-selector no soportado
+   no debe invalidar a los demás en WebKit antiguo) */
+button:focus,a:focus{outline:3px solid var(--oro-2);outline-offset:2px}
+button:focus:not(:focus-visible),a:focus:not(:focus-visible){outline:none}
+button:focus-visible,a:focus-visible{outline:3px solid var(--oro-2);outline-offset:2px}
+
+.wrap{max-width:1080px;margin:0 auto;padding:0 14px 60px}
+.num{font-variant-numeric:tabular-nums}
+
+/* ---------- Encabezado (idéntico a AMPA) ---------- */
+header{display:flex;align-items:center;padding:14px 2px 14px}
+.logo{
+  width:46px;height:46px;flex:none;border-radius:15px;margin-right:13px;
+  background:linear-gradient(140deg,var(--oro-deep) 0%,var(--oro) 62%,var(--oro-2) 120%);
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 6px 16px rgba(92,61,10,.35);
+  position:relative;overflow:hidden;
+}
+.logo::after{
+  content:"";position:absolute;top:0;right:0;bottom:0;left:0;
+  background:linear-gradient(115deg,transparent 38%,rgba(255,255,255,.32) 50%,transparent 62%);
+}
+.logo span{color:#fff;font-weight:800;font-size:18px;letter-spacing:.5px}
+.brand{flex:1;min-width:0}
+.brand h1{font-size:17px;font-weight:800;letter-spacing:.05em}
+.brand h1 .tomas{color:var(--oro)}
+.brand p{font-size:11.5px;color:var(--ink-faint);letter-spacing:.06em;text-transform:uppercase}
+
+/* Interruptor de tema (idéntico a AMPA) */
+.switch{position:relative;width:56px;height:32px;flex:none;margin-left:14px}
+.switch input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.slider{
+  position:absolute;top:0;right:0;bottom:0;left:0;border-radius:999px;
+  background:var(--line);transition:background .25s ease;pointer-events:none;
+}
+.slider::before{
+  content:"☀️";font-size:14px;line-height:26px;text-align:center;
+  position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;
+  background:var(--surface);box-shadow:0 1px 4px rgba(0,0,0,.25);
+  transition:transform .25s ease;
+}
+.switch input:checked+.slider{background:var(--oro)}
+.switch input:checked+.slider::before{content:"🌙";transform:translateX(24px)}
+
+/* ---------- Tarjeta héroe (MISMA de AMPA, en dorado) ---------- */
+.hero{
+  border-radius:26px;color:#fff;
+  background:
+    radial-gradient(130% 170% at 88% -25%,rgba(224,168,46,.6) 0%,transparent 55%),
+    radial-gradient(100% 140% at -15% 115%,rgba(234,208,138,.28) 0%,transparent 52%),
+    linear-gradient(152deg,#3A2A08 0%,#5C3D0A 55%,#3A2A08 100%);
+  box-shadow:var(--shadow-hero);
+  padding:24px 22px 22px;position:relative;overflow:hidden;
+  animation:rise .5s ease both;
+}
+.hero::before{ /* ondas concéntricas, misma textura de AMPA */
+  content:"";position:absolute;right:-90px;bottom:-110px;width:300px;height:300px;border-radius:50%;
+  border:1.5px solid rgba(255,255,255,.09);
+  box-shadow:0 0 0 46px rgba(255,255,255,.045),0 0 0 100px rgba(255,255,255,.028);
+}
+.hero-top{display:flex;justify-content:space-between;align-items:flex-start;position:relative}
+.hero-eyebrow{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.6)}
+.hero-name{font-size:15px;font-weight:700;margin-top:3px}
+.hero-brand{font-size:12px;font-weight:800;letter-spacing:.1em;color:#F3E4B0;
+  border:1px solid rgba(243,228,176,.4);border-radius:999px;padding:5px 12px;flex:none;margin-left:12px}
+.hero-balance{
+  font-size:36px;                 /* respaldo si clamp() no existe */
+  font-size:clamp(32px,9vw,46px);
+  font-weight:800;letter-spacing:-.02em;margin:16px 0 2px;position:relative;
+}
+.hero-balance-label{font-size:12px;color:rgba(255,255,255,.62);letter-spacing:.08em;text-transform:uppercase}
+.hero-grid{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));
+  gap:14px;margin-top:22px;position:relative;
+}
+.hero-cell .hero-eyebrow{font-size:10px}
+.hero-cell strong{font-size:15px;font-weight:700;display:block;margin-top:2px}
+.badge{
+  display:inline-flex;align-items:center;
+  background:rgba(49,197,147,.2);border:1px solid rgba(110,235,190,.5);
+  color:#8FF0CC;font-size:12px;font-weight:700;padding:4px 12px;border-radius:999px;margin-top:2px;
+}
+.badge .dot{width:7px;height:7px;border-radius:50%;background:currentColor;margin-right:6px}
+
+/* Barra de progreso general dentro del héroe (mismo componente track/fill de AMPA) */
+.hero-progress{margin-top:20px;position:relative}
+.hero-progress .track{height:16px;border-radius:999px;background:rgba(255,255,255,.16);overflow:hidden;position:relative}
+.hero-progress .fill{
+  height:100%;border-radius:999px;
+  background:linear-gradient(90deg,var(--oro-2),#F5D98A);
+  position:relative;overflow:hidden;
+}
+.hero-progress .fill::after{
+  content:"";position:absolute;top:0;bottom:0;left:-40%;width:40%;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);
+  animation:shine 2.8s ease-in-out infinite;
+}
+@keyframes shine{0%{left:-40%}60%{left:110%}100%{left:110%}}
+.hero-progress .hp-row{display:flex;justify-content:space-between;align-items:baseline;margin-top:10px}
+.hero-progress .hp-lbl{font-size:11px;color:rgba(255,255,255,.6);letter-spacing:.05em;text-transform:uppercase}
+.hero-progress .hp-pct{font-size:15px;font-weight:800;color:#F5D98A}
+
+/* ---------- Tarjetas (idénticas a AMPA) ---------- */
+.card{
+  background:var(--surface);border:1px solid var(--line);
+  border-radius:18px;box-shadow:var(--shadow-card);
+  padding:18px;margin-top:16px;
+  animation:rise .5s ease both;
+  transition:background .3s ease,border-color .3s ease;
+}
+.card>h2{
+  font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--ink-faint);margin-bottom:14px;font-weight:700;
+  display:flex;align-items:center;
+}
+.card>h2::before{content:"";width:16px;height:3px;background:var(--oro);border-radius:3px;margin-right:8px}
+
+/* ---------- Créditos: MISMA tarjeta héroe de AMPA, más pequeña ----------
+   Reutiliza .hero al 100%; .mini solo ajusta la escala y aplica el
+   color propio de cada producto vía variables locales. */
+.mini{
+  padding:18px 18px 18px;border-radius:22px;margin-top:0;
+  background:
+    radial-gradient(130% 170% at 88% -25%,var(--c-glow) 0%,transparent 55%),
+    radial-gradient(100% 140% at -15% 115%,rgba(255,255,255,.14) 0%,transparent 52%),
+    linear-gradient(152deg,var(--c-deep) 0%,var(--c) 62%,var(--c-deep) 100%);
+}
+.mini .hero-balance{font-size:26px;font-size:clamp(24px,7vw,30px);margin:12px 0 2px}
+.mini .hero-brand{color:#fff;border-color:rgba(255,255,255,.45)}
+.mini-foot{display:flex;align-items:center;justify-content:space-between;margin-top:18px;position:relative}
+.mini-pct{font-size:12px;font-weight:700;color:rgba(255,255,255,.72)}
+.btn-entrar{
+  display:inline-flex;align-items:center;justify-content:center;
+  font-size:13.5px;font-weight:700;border-radius:999px;min-height:40px;padding:9px 20px;
+  background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.4);color:#fff;
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+  transition:transform .12s ease,box-shadow .12s ease,background .2s ease;
+}
+.btn-entrar i{font-style:normal;margin-left:8px;transition:transform .2s ease}
+.btn-entrar:active{transform:scale(.96)}
+/* Barra de progreso dentro del mini (mismo track/fill blanco translúcido) */
+.mini .mtrack{height:10px;border-radius:999px;background:rgba(255,255,255,.16);overflow:hidden;margin-top:14px;position:relative}
+.mini .mfill{height:100%;border-radius:999px;background:rgba(255,255,255,.9);position:relative;overflow:hidden}
+.mini .mfill::after{content:"";position:absolute;top:0;bottom:0;left:-40%;width:40%;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.5),transparent);animation:shine 2.8s ease-in-out infinite}
+
+/* Colores propios de cada crédito (lo único que cambia entre tarjetas) */
+.mini.verde{--c:#0FA678;--c-deep:#0C2B26;--c-glow:rgba(15,166,120,.55)}
+.mini.morado{--c:#7C3AED;--c-deep:#3B1273;--c-glow:rgba(139,92,246,.55)}
+
+.creditos{display:grid;grid-template-columns:1fr;gap:16px;margin-top:16px}
+
+/* ---------- Productos financiados (idéntico a AMPA) ---------- */
+.prod{display:flex;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
+.prod:last-of-type{border-bottom:none}
+.prod-ico{
+  width:42px;height:42px;flex:none;border-radius:13px;margin-right:13px;
+  background:var(--oro-soft);display:flex;align-items:center;justify-content:center;font-size:20px;
+}
+.prod-body{flex:1;min-width:0}
+.prod-name{font-size:14.5px;font-weight:700}
+.prod-sub{font-size:12px;color:var(--ink-faint)}
+.prod-val{font-size:15px;font-weight:800;margin-left:12px}
+.prod-total{
+  display:flex;justify-content:space-between;align-items:center;
+  margin-top:12px;padding:13px 15px;border-radius:var(--radius-sm);
+  background:linear-gradient(135deg,var(--oro-soft),transparent 140%);
+  border:1px dashed var(--champan);
+}
+.prod-total span{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--oro)}
+.prod-total b{font-size:17px;font-weight:800;color:var(--oro)}
+.zero-tag{
+  display:inline-block;margin-top:10px;font-size:11.5px;font-weight:700;
+  color:var(--ok);background:var(--ok-soft);border-radius:999px;padding:4px 12px;
+}
+
+/* ---------- Historial (idéntico a AMPA) ---------- */
+.hist-item{display:flex;align-items:center;padding:11px 0;border-bottom:1px solid var(--line);animation:rise .35s ease both}
+.hist-item:last-child{border-bottom:none}
+.hist-ico{
+  width:36px;height:36px;flex:none;border-radius:50%;margin-right:12px;
+  color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;
+}
+.hist-ico.verde{background:#0FA678}
+.hist-ico.morado{background:#7C3AED}
+.hist-body{flex:1;min-width:0}
+.hist-title{font-size:14px;font-weight:700}
+.hist-meta{font-size:11.5px;color:var(--ink-faint)}
+.hist-amount{text-align:right;margin-left:12px}
+.hist-amount b{display:block;font-size:14px;font-weight:800;color:var(--oro)}
+.hist-amount small{font-size:10.5px;color:var(--ink-faint)}
+
+/* ---------- Botones y chips de acciones (idénticos a AMPA) ---------- */
+.chips{display:flex;flex-wrap:wrap;margin:0 -4px}
+.chip-btn{
+  margin:4px;padding:9px 15px;border-radius:999px;font-size:12.5px;font-weight:700;
+  border:1.5px solid var(--champan);background:var(--oro-soft);color:var(--oro);
+  transition:background .15s ease,transform .12s ease;
+  display:inline-flex;align-items:center;
+}
+.chip-btn svg{margin-right:7px}
+.chip-btn:active{transform:scale(.95)}
+
+/* ---------- Pie (idéntico a AMPA) ---------- */
+footer{margin-top:26px;text-align:center;font-size:11.5px;color:var(--ink-faint)}
+
+/* ---------- Animaciones base (idénticas a AMPA) ---------- */
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes pop{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+
+/* ---------- Escritorio (idéntico patrón de AMPA) ---------- */
+@media(min-width:600px){
+  .wrap{padding:0 16px 68px}
+  .card{padding:22px;border-radius:var(--radius)}
+  .creditos{grid-template-columns:1fr 1fr}
+}
+@media(hover:hover){
+  .btn-entrar:hover{background:rgba(255,255,255,.26);box-shadow:0 6px 18px rgba(0,0,0,.25)}
+  .btn-entrar:hover i{transform:translateX(4px)}
+  .chip-btn:hover{background:var(--champan);color:#3A2A08}
+}

@@ -1,0 +1,1376 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#1B0F33">
+<title>CREDIT · AMPA — Préstamo Familiar</title>
+<style>
+/* ============================================================
+   CREDIT · AMPA — Gestor inteligente de préstamo familiar 0%
+   Archivo único, sin dependencias externas, sin internet.
+   CSS mobile-first: base = móvil; min-width:600px = escritorio.
+   Compatibilidad: Safari iOS (incl. app Archivos y GitHub Pages),
+   Chrome, Edge, Firefox, Android. Sin gap en flexbox, sin inset,
+   con prefijos -webkit- y respaldos para clamp()/sticky.
+   ============================================================ */
+
+/* ---------- Tokens de identidad (el morado es el protagonista) ---------- */
+:root{
+  --bg:#F7F5FB;               /* lavanda muy suave */
+  --surface:#FFFFFF;
+  --surface-2:#FAF8FE;
+  --ink:#221A33;
+  --ink-soft:#5A5170;
+  --ink-faint:#8B84A0;
+  --line:#E9E4F4;
+  --morado:#6D28D9;           /* morado premium principal */
+  --morado-2:#8B5CF6;         /* violeta claro para gradientes */
+  --morado-deep:#3B1273;      /* profundidad de la tarjeta héroe */
+  --morado-soft:#F0EAFC;      /* fondos suaves */
+  --lila:#C4B5FD;             /* acentos delicados */
+  --ok:#12996E;
+  --ok-soft:#E3F6EE;
+  --danger:#C2410C;
+  --danger-soft:#FDEEE4;
+  --shadow-card:0 1px 2px rgba(59,18,115,.05),0 10px 28px rgba(59,18,115,.08);
+  --shadow-hero:0 18px 48px rgba(43,12,86,.32);
+  --radius:20px;
+  --radius-sm:14px;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+html[data-theme="dark"]{
+  --bg:#120B1E;
+  --surface:#1C1230;
+  --surface-2:#170E28;
+  --ink:#F1ECFB;
+  --ink-soft:#BBAFD6;
+  --ink-faint:#877BA6;
+  --line:#2C1F47;
+  --morado:#9F6BFF;
+  --morado-2:#7C3AED;
+  --morado-deep:#2A1052;
+  --morado-soft:#241542;
+  --lila:#6D4FBF;
+  --ok:#31C593;
+  --ok-soft:#153A2E;
+  --danger:#F0906B;
+  --danger-soft:#3C2317;
+  --shadow-card:0 1px 2px rgba(0,0,0,.3),0 10px 28px rgba(0,0,0,.4);
+  --shadow-hero:0 18px 48px rgba(0,0,0,.55);
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{
+  font-family:var(--font);
+  background:var(--bg);
+  color:var(--ink);
+  line-height:1.45;
+  min-height:100vh;
+  padding-bottom:0;
+  padding-bottom:env(safe-area-inset-bottom);
+  transition:background .3s ease,color .3s ease;
+}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input{font-family:inherit;color:inherit}
+/* Foco accesible (reglas separadas: un pseudo-selector no soportado
+   no debe invalidar a los demás en WebKit antiguo) */
+button:focus{outline:3px solid var(--morado-2);outline-offset:2px}
+button:focus:not(:focus-visible){outline:none}
+button:focus-visible{outline:3px solid var(--morado-2);outline-offset:2px}
+input:focus{outline:none;border-color:var(--morado)!important;box-shadow:0 0 0 3px rgba(139,92,246,.25)}
+
+.wrap{max-width:1080px;margin:0 auto;padding:0 14px 60px}
+.num{font-variant-numeric:tabular-nums}
+td,.sum-value,.hero-balance,.mono{font-variant-numeric:tabular-nums}
+
+/* ---------- Aviso de JavaScript (lo elimina el arranque) ---------- */
+.js-warn{
+  margin:14px 0 0;padding:12px 14px;border-radius:12px;font-size:13px;
+  background:#F4EBFF;border:1px solid #D3B8F5;color:#4A1D82;
+}
+
+/* ---------- Encabezado ---------- */
+header{display:flex;align-items:center;padding:16px 2px 14px}
+.logo{
+  width:46px;height:46px;flex:none;border-radius:15px;margin-right:13px;
+  background:linear-gradient(140deg,var(--morado-deep) 0%,var(--morado) 62%,var(--morado-2) 120%);
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 6px 16px rgba(76,29,149,.35);
+  position:relative;overflow:hidden;
+}
+.logo::after{
+  content:"";position:absolute;top:0;right:0;bottom:0;left:0;
+  background:linear-gradient(115deg,transparent 38%,rgba(255,255,255,.2) 50%,transparent 62%);
+}
+.logo span{color:#fff;font-weight:800;font-size:18px;letter-spacing:.5px}
+.brand{flex:1;min-width:0}
+.brand h1{font-size:17px;font-weight:800;letter-spacing:.05em}
+.brand h1 .ampa{color:var(--morado)}
+.brand p{font-size:11.5px;color:var(--ink-faint);letter-spacing:.06em;text-transform:uppercase}
+
+/* Interruptor de tema */
+.switch{position:relative;width:56px;height:32px;flex:none;margin-left:14px}
+.switch input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.slider{
+  position:absolute;top:0;right:0;bottom:0;left:0;border-radius:999px;
+  background:var(--line);transition:background .25s ease;pointer-events:none;
+}
+.slider::before{
+  content:"☀️";font-size:14px;line-height:26px;text-align:center;
+  position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;
+  background:var(--surface);box-shadow:0 1px 4px rgba(0,0,0,.25);
+  transition:transform .25s ease;
+}
+.switch input:checked+.slider{background:var(--morado)}
+.switch input:checked+.slider::before{content:"🌙";transform:translateX(24px)}
+
+/* ---------- Tarjeta héroe ---------- */
+.hero{
+  border-radius:26px;color:#fff;
+  background:
+    radial-gradient(130% 170% at 88% -25%,rgba(139,92,246,.6) 0%,transparent 55%),
+    radial-gradient(100% 140% at -15% 115%,rgba(196,181,253,.28) 0%,transparent 52%),
+    linear-gradient(152deg,#2A0E55 0%,#3B1273 55%,#2A0E55 100%);
+  box-shadow:var(--shadow-hero);
+  padding:24px 22px 22px;position:relative;overflow:hidden;
+  animation:rise .5s ease both;
+}
+.hero::before{ /* ondas concéntricas, textura propia de AMPA */
+  content:"";position:absolute;right:-90px;bottom:-110px;width:300px;height:300px;border-radius:50%;
+  border:1.5px solid rgba(255,255,255,.09);
+  box-shadow:0 0 0 46px rgba(255,255,255,.045),0 0 0 100px rgba(255,255,255,.028);
+}
+.hero-top{display:flex;justify-content:space-between;align-items:flex-start;position:relative}
+.hero-eyebrow{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.6)}
+.hero-name{font-size:15px;font-weight:700;margin-top:3px}
+.hero-brand{font-size:12px;font-weight:800;letter-spacing:.1em;color:#DCCBFF;
+  border:1px solid rgba(220,203,255,.4);border-radius:999px;padding:5px 12px;flex:none;margin-left:12px}
+.hero-balance{
+  font-size:36px;                 /* respaldo si clamp() no existe */
+  font-size:clamp(32px,9vw,46px);
+  font-weight:800;letter-spacing:-.02em;margin:16px 0 2px;position:relative;
+}
+.hero-balance-label{font-size:12px;color:rgba(255,255,255,.62);letter-spacing:.08em;text-transform:uppercase}
+.hero-grid{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));
+  gap:14px;margin-top:22px;position:relative;
+}
+.hero-cell .hero-eyebrow{font-size:10px}
+.hero-cell strong{font-size:15px;font-weight:700;display:block;margin-top:2px}
+.badge{
+  display:inline-flex;align-items:center;
+  background:rgba(49,197,147,.2);border:1px solid rgba(110,235,190,.5);
+  color:#8FF0CC;font-size:12px;font-weight:700;padding:4px 12px;border-radius:999px;margin-top:2px;
+}
+.badge .dot{width:7px;height:7px;border-radius:50%;background:currentColor;margin-right:6px}
+.badge.done{background:rgba(220,203,255,.22);border-color:rgba(220,203,255,.55);color:#E9DEFF}
+
+/* ---------- Tarjetas ---------- */
+.card{
+  background:var(--surface);border:1px solid var(--line);
+  border-radius:18px;box-shadow:var(--shadow-card);
+  padding:18px;margin-top:16px;
+  animation:rise .5s ease both;
+  transition:background .3s ease,border-color .3s ease;
+}
+.card>h2{
+  font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--ink-faint);margin-bottom:14px;font-weight:700;
+  display:flex;align-items:center;
+}
+.card>h2::before{content:"";width:16px;height:3px;background:var(--morado);border-radius:3px;margin-right:8px}
+
+/* ---------- Productos financiados ---------- */
+.prod{display:flex;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
+.prod:last-of-type{border-bottom:none}
+.prod-ico{
+  width:42px;height:42px;flex:none;border-radius:13px;margin-right:13px;
+  background:var(--morado-soft);display:flex;align-items:center;justify-content:center;font-size:20px;
+}
+.prod-body{flex:1;min-width:0}
+.prod-name{font-size:14.5px;font-weight:700}
+.prod-sub{font-size:12px;color:var(--ink-faint)}
+.prod-val{font-size:15px;font-weight:800;margin-left:12px}
+.prod-total{
+  display:flex;justify-content:space-between;align-items:center;
+  margin-top:12px;padding:13px 15px;border-radius:var(--radius-sm);
+  background:linear-gradient(135deg,var(--morado-soft),transparent 140%);
+  border:1px dashed var(--lila);
+}
+.prod-total span{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--morado)}
+.prod-total b{font-size:17px;font-weight:800;color:var(--morado)}
+.zero-tag{
+  display:inline-block;margin-top:10px;font-size:11.5px;font-weight:700;
+  color:var(--ok);background:var(--ok-soft);border-radius:999px;padding:4px 12px;
+}
+
+/* ---------- Progreso + gráfica ---------- */
+.split{display:block}
+.progress-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px}
+.progress-head .big{font-size:24px;font-weight:800;color:var(--morado)}
+.progress-head .lbl{font-size:12.5px;color:var(--ink-faint);margin-right:10px}
+.track{
+  height:16px;border-radius:999px;background:var(--line);overflow:hidden;position:relative;
+}
+.fill{
+  height:100%;width:0;border-radius:999px;
+  background:linear-gradient(90deg,var(--morado-2),var(--morado));
+  transition:width .8s cubic-bezier(.22,.8,.35,1);
+  position:relative;overflow:hidden;
+}
+.fill::after{ /* brillo que recorre la barra */
+  content:"";position:absolute;top:0;bottom:0;left:-40%;width:40%;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);
+  animation:shine 2.8s ease-in-out infinite;
+}
+@keyframes shine{0%{left:-40%}60%{left:110%}100%{left:110%}}
+.progress-sub{margin-top:10px;font-size:12px;color:var(--ink-faint)}
+
+.donut-box{display:flex;align-items:center}
+.donut{width:132px;height:132px;flex:none}
+.donut circle{fill:none;stroke-width:14}
+.donut .d-track{stroke:var(--line)}
+.donut .d-fill{
+  stroke:var(--morado);stroke-linecap:round;
+  transition:stroke-dashoffset .9s cubic-bezier(.22,.8,.35,1);
+}
+.donut text{fill:var(--ink);font-weight:800}
+.donut .d-pct{font-size:22px}
+.donut .d-lbl{font-size:8.5px;fill:var(--ink-faint);letter-spacing:.08em;text-transform:uppercase}
+.legend{flex:1;margin-left:16px;min-width:0}
+.leg-item{display:flex;align-items:center;margin-bottom:10px}
+.leg-item:last-child{margin-bottom:0}
+.leg-dot{width:11px;height:11px;border-radius:4px;flex:none;margin-right:9px}
+.leg-dot.p1{background:var(--morado)}
+.leg-dot.p2{background:var(--line)}
+.leg-body{min-width:0}
+.leg-lbl{font-size:11.5px;color:var(--ink-faint);text-transform:uppercase;letter-spacing:.04em}
+.leg-val{font-size:15px;font-weight:800}
+
+/* ---------- Resumen ---------- */
+.sum-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.sum-item{
+  background:var(--surface-2);border:1px solid var(--line);
+  border-radius:var(--radius-sm);padding:12px 14px;
+  transition:transform .15s ease,box-shadow .15s ease;
+}
+.sum-label{font-size:10.5px;color:var(--ink-faint);letter-spacing:.04em;text-transform:uppercase}
+.sum-value{font-size:15.5px;font-weight:800;margin-top:3px;word-break:break-word}
+.sum-value.mor{color:var(--morado)}
+.sum-value.ok{color:var(--ok)}
+
+/* ---------- Calendario de cortes ---------- */
+.cal-strip{display:flex;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:2px 0 6px;margin:0 -18px;padding-left:18px;padding-right:18px}
+.cal-chip{
+  flex:none;margin-right:8px;border-radius:14px;padding:9px 13px;text-align:center;
+  border:1.5px solid var(--line);background:var(--surface-2);min-width:86px;
+}
+.cal-chip:last-child{margin-right:0}
+.cal-chip .c-n{font-size:10px;color:var(--ink-faint);letter-spacing:.06em;text-transform:uppercase}
+.cal-chip .c-f{font-size:12.5px;font-weight:700;margin-top:2px;white-space:nowrap}
+.cal-chip.paid{background:var(--morado-soft);border-color:var(--lila)}
+.cal-chip.paid .c-f{color:var(--morado)}
+.cal-chip.next{border-color:var(--morado);background:var(--morado);color:#fff;box-shadow:0 6px 16px rgba(109,40,217,.35)}
+.cal-chip.next .c-n{color:rgba(255,255,255,.75)}
+
+/* ---------- Simulador ---------- */
+.sim-row{display:block}
+.sim-input-box{margin-bottom:12px}
+.field{
+  width:100%;font-size:17px;font-weight:700;
+  padding:13px 15px;border-radius:var(--radius-sm);
+  border:1.5px solid var(--line);background:var(--surface-2);color:var(--ink);
+  -webkit-appearance:none;appearance:none;
+}
+.sim-out{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.sim-cell{background:var(--morado-soft);border-radius:var(--radius-sm);padding:10px 12px}
+.sim-cell .sum-label{color:var(--morado)}
+.sim-cell .sum-value{font-size:14.5px}
+.sim-note{margin-top:10px;font-size:11.5px;color:var(--ink-faint)}
+.sim-err{margin-top:8px;font-size:12.5px;color:var(--danger);font-weight:600;min-height:16px}
+
+/* ---------- Tabla ---------- */
+.table-scroll{
+  overflow-x:auto;-webkit-overflow-scrolling:touch;
+  margin:0 -18px;padding:0 18px;border-radius:var(--radius-sm);
+}
+table{border-collapse:collapse;width:100%;min-width:780px;font-size:13.5px}
+thead th{
+  position:-webkit-sticky;position:sticky;top:0;z-index:1;
+  text-align:right;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--ink-faint);background:var(--surface);
+  padding:10px;border-bottom:2px solid var(--line);white-space:nowrap;
+}
+thead th:nth-child(1),thead th:nth-child(2),thead th:nth-child(7),thead th:nth-child(8){text-align:left}
+tbody td{
+  padding:10px;border-bottom:1px solid var(--line);
+  text-align:right;white-space:nowrap;color:var(--ink-soft);
+}
+tbody td:nth-child(1){color:var(--ink-faint);font-weight:700;text-align:left}
+tbody td:nth-child(2),tbody td:nth-child(7),tbody td:nth-child(8){text-align:left}
+tbody td:nth-child(4){font-weight:700;color:var(--ink)}
+tbody tr{transition:background .3s ease}
+tr.paid{background:var(--morado-soft)}
+tr.paid td{color:var(--ink-faint)}
+tr.paid td:nth-child(4){color:var(--morado);font-weight:800}
+tr.just-paid{animation:flashp .9s ease}
+@keyframes flashp{0%{background:var(--morado)}100%{background:var(--morado-soft)}}
+
+.state{display:inline-flex;align-items:center;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px}
+.state.pend{background:var(--surface-2);border:1px solid var(--line);color:var(--ink-faint)}
+.state.ok{background:var(--morado-soft);color:var(--morado)}
+.state.libre{background:var(--ok-soft);color:var(--ok)}
+.check{width:14px;height:14px;flex:none}
+.state .check{margin-right:6px}
+.check path{stroke:currentColor;stroke-width:2.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+tr.just-paid .check path{stroke-dasharray:20;stroke-dashoffset:20;animation:draw .5s .2s ease forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+
+/* ---------- Botones ---------- */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;
+  font-size:13.5px;font-weight:700;border-radius:999px;
+  min-height:40px;padding:8px 18px;
+  transition:transform .12s ease,box-shadow .12s ease,opacity .2s ease,background .2s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+.btn svg{margin-right:8px}
+.btn:active{transform:scale(.96)}
+.btn-pay{
+  background:linear-gradient(135deg,var(--morado),var(--morado-2));color:#fff;
+  box-shadow:0 4px 14px rgba(109,40,217,.35);
+}
+.btn-pay[disabled]{opacity:.35;cursor:not-allowed;box-shadow:none;transform:none}
+.btn-ghost{border:1.5px solid var(--line);background:var(--surface);color:var(--ink);min-height:46px;padding:10px 20px;flex:1}
+.btn-danger{border:1.5px solid var(--danger);background:var(--danger-soft);color:var(--danger);min-height:46px;padding:10px 20px;flex:1}
+.btn-mor{background:var(--morado);color:#fff;min-height:46px;padding:10px 22px}
+.actions{display:flex;flex-wrap:wrap;margin:13px -5px 0}
+.actions .btn{margin:5px}
+.hint{font-size:11.5px;color:var(--ink-faint);margin-top:8px}
+
+/* Chips de montos rápidos del modal */
+.chips{display:flex;flex-wrap:wrap;margin:10px -4px 2px}
+.chip-btn{
+  margin:4px;padding:7px 13px;border-radius:999px;font-size:12.5px;font-weight:700;
+  border:1.5px solid var(--lila);background:var(--morado-soft);color:var(--morado);
+  transition:background .15s ease,transform .12s ease;
+}
+.chip-btn:active{transform:scale(.95)}
+
+/* ---------- Historial ---------- */
+.hist-empty{font-size:13.5px;color:var(--ink-faint);padding:6px 0}
+.hist-item{display:flex;align-items:center;padding:11px 0;border-bottom:1px solid var(--line);animation:rise .35s ease both}
+.hist-item:last-child{border-bottom:none}
+.hist-ico{
+  width:36px;height:36px;flex:none;border-radius:50%;margin-right:12px;
+  background:var(--morado-soft);color:var(--morado);
+  display:flex;align-items:center;justify-content:center;
+}
+.hist-ico .check{width:16px;height:16px;margin-right:0}
+.hist-body{flex:1;min-width:0}
+.hist-title{font-size:14px;font-weight:700}
+.hist-meta{font-size:11.5px;color:var(--ink-faint)}
+.hist-amount{text-align:right;margin-left:12px}
+.hist-amount b{display:block;font-size:14px;font-weight:800;color:var(--morado)}
+.hist-amount small{font-size:10.5px;color:var(--ink-faint)}
+
+/* ---------- Modales ---------- */
+.overlay{
+  position:fixed;top:0;right:0;bottom:0;left:0;
+  background:rgba(18,8,38,.6);
+  -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);
+  display:none;align-items:center;justify-content:center;padding:18px;z-index:50;
+}
+.overlay.open{display:flex;animation:fade .2s ease}
+.modal{
+  background:var(--surface);border-radius:22px;box-shadow:var(--shadow-hero);
+  max-width:400px;width:100%;padding:22px;animation:pop .22s ease;
+}
+.modal h3{font-size:17px;margin-bottom:6px}
+.modal .m-sub{font-size:13.5px;color:var(--ink-soft);margin-bottom:12px}
+.m-facts{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius-sm);padding:11px 14px;margin-bottom:12px;font-size:13.5px}
+.m-facts div{display:flex;justify-content:space-between;padding:2px 0}
+.m-facts b{font-weight:800}
+.m-err{font-size:12.5px;color:var(--danger);font-weight:600;min-height:17px;margin-top:7px}
+.modal-actions{display:flex;margin-top:14px}
+.modal-actions .btn{flex:1;min-height:46px}
+.modal-actions .btn:first-child{margin-right:10px}
+
+/* ---------- Celebración ---------- */
+.party{
+  text-align:center;padding:26px 20px;border-radius:22px;margin-top:16px;
+  background:
+    radial-gradient(120% 150% at 50% -30%,rgba(139,92,246,.55) 0%,transparent 60%),
+    linear-gradient(152deg,#2A0E55,#3B1273);
+  color:#fff;box-shadow:var(--shadow-hero);animation:pop .5s ease both;
+}
+.party .p-emoji{font-size:44px;animation:bounce 1.6s ease infinite}
+.party h3{font-size:20px;margin-top:8px;letter-spacing:.02em}
+.party p{font-size:13.5px;color:#DCCBFF;margin-top:6px}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.rings{position:relative;height:0}
+.rings::before,.rings::after{
+  content:"";position:absolute;left:50%;top:34px;width:10px;height:10px;margin-left:-5px;
+  border-radius:50%;border:2px solid rgba(220,203,255,.7);
+  animation:ring 2.2s ease-out infinite;
+}
+.rings::after{animation-delay:1.1s}
+@keyframes ring{0%{transform:scale(1);opacity:.9}100%{transform:scale(14);opacity:0}}
+
+/* ---------- Pie ---------- */
+footer{margin-top:26px;text-align:center;font-size:11.5px;color:var(--ink-faint)}
+
+/* ---------- Animaciones base ---------- */
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes pop{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+
+/* ---------- Escritorio ---------- */
+@media(min-width:600px){
+  .wrap{padding:0 16px 68px}
+  .card{padding:22px;border-radius:var(--radius)}
+  .table-scroll{margin:0 -22px;padding:0 22px}
+  .cal-strip{margin:0 -22px;padding-left:22px;padding-right:22px}
+  .sum-grid{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+  .sim-out{grid-template-columns:repeat(4,1fr)}
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .split .card{margin-top:16px}
+}
+@media(hover:hover){
+  .sum-item:hover{transform:translateY(-2px);box-shadow:var(--shadow-card)}
+  tbody tr:hover{background:var(--surface-2)}
+  .btn-pay:hover{box-shadow:0 6px 20px rgba(139,92,246,.5)}
+  .btn-ghost:hover{border-color:var(--morado);color:var(--morado)}
+  .chip-btn:hover{background:var(--lila);color:#2A0E55}
+}
+
+/* ---------- Impresión / Exportar PDF ---------- */
+@media print{
+  @page{margin:14mm}
+  body{background:#fff;color:#111}
+  .switch,.actions,.btn,thead th:last-child,tbody td:last-child,.no-print,.chips{display:none!important}
+  .hero,.party{box-shadow:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .card{box-shadow:none;border:1px solid #ccc;break-inside:avoid;margin-top:12px}
+  #cardTabla{break-inside:auto}
+  table{min-width:0;width:100%;font-size:11px}
+  thead th{position:static}
+  tr.paid{background:#F1EAFB;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .print-head{display:block!important;font-size:11px;color:#555;margin-top:10px}
+}
+.print-head{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ===================== Encabezado ===================== -->
+  <header>
+    <a href="../index.html" aria-label="Volver al centro financiero" title="Volver al centro financiero"
+       style="display:flex;align-items:center;justify-content:center;width:38px;height:38px;flex:none;border-radius:12px;margin-right:10px;border:1.5px solid rgba(128,128,128,.28);text-decoration:none;color:inherit;font-size:17px;line-height:1;">←</a>
+    <div class="logo" aria-hidden="true"><span>CA</span></div>
+    <div class="brand">
+      <h1>CREDIT · <span class="ampa">AMPA</span></h1>
+      <p>Préstamo familiar · 0% interés</p>
+    </div>
+    <label class="switch" title="Modo oscuro">
+      <input type="checkbox" id="themeToggle" aria-label="Activar modo oscuro">
+      <span class="slider"></span>
+    </label>
+  </header>
+
+  <!-- La app elimina este aviso al arrancar -->
+  <div class="js-warn" id="jsWarn">
+    Cargando la aplicación… Si este mensaje no desaparece, el visor actual no
+    ejecuta JavaScript. Abra el archivo directamente en Safari o Chrome.
+  </div>
+
+  <p class="print-head">CREDIT · AMPA — Extracto del préstamo familiar generado el <span id="printDate"></span></p>
+
+  <!-- ===================== Tarjeta principal ===================== -->
+  <section class="hero" aria-label="Resumen del préstamo">
+    <div class="hero-top">
+      <div>
+        <div class="hero-eyebrow">Préstamo familiar</div>
+        <div class="hero-name">Tomás Upegui Mazo</div>
+      </div>
+      <div class="hero-brand">CREDIT · AMPA</div>
+    </div>
+    <div class="hero-balance" id="heroSaldo">$ 3.968.020</div>
+    <div class="hero-balance-label">Saldo pendiente</div>
+    <div class="hero-grid">
+      <div class="hero-cell">
+        <div class="hero-eyebrow">Pago mínimo actual</div>
+        <strong class="num" id="heroMinimo">—</strong>
+      </div>
+      <div class="hero-cell">
+        <div class="hero-eyebrow">Próxima fecha</div>
+        <strong id="heroFecha">—</strong>
+      </div>
+      <div class="hero-cell">
+        <div class="hero-eyebrow">Estado</div>
+        <span class="badge" id="heroEstado"><span class="dot"></span>Al día</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== Celebración (oculta hasta cancelar) ===================== -->
+  <section class="party no-print" id="party" style="display:none">
+    <div class="rings" aria-hidden="true"></div>
+    <div class="p-emoji">🎉</div>
+    <h3>¡Préstamo cancelado!</h3>
+    <p>Gracias por cumplir con CREDIT · AMPA.</p>
+    <p id="partyFecha"></p>
+  </section>
+
+  <!-- ===================== Productos ===================== -->
+  <section class="card">
+    <h2>Productos financiados</h2>
+    <div class="prod">
+      <div class="prod-ico" aria-hidden="true">📱</div>
+      <div class="prod-body">
+        <div class="prod-name">iPad</div>
+        <div class="prod-sub">Producto 1</div>
+      </div>
+      <div class="prod-val num">$ 3.199.010</div>
+    </div>
+    <div class="prod">
+      <div class="prod-ico" aria-hidden="true">✏️</div>
+      <div class="prod-body">
+        <div class="prod-name">Apple Pencil</div>
+        <div class="prod-sub">Producto 2</div>
+      </div>
+      <div class="prod-val num">$ 769.010</div>
+    </div>
+    <div class="prod-total">
+      <span>Total financiado</span>
+      <b class="num">$ 3.968.020</b>
+    </div>
+    <span class="zero-tag">0% interés · sin seguros · sin comisiones · todo pago reduce capital</span>
+  </section>
+
+  <!-- ===================== Progreso + gráfica ===================== -->
+  <div class="split">
+    <section class="card">
+      <h2>Progreso del préstamo</h2>
+      <div class="progress-head">
+        <span class="lbl" id="progressLbl">0 pagos realizados</span>
+        <span class="big" id="pct">0%</span>
+      </div>
+      <div class="track"><div class="fill" id="fill"></div></div>
+      <p class="progress-sub" id="progressSub"></p>
+    </section>
+
+    <section class="card">
+      <h2>Distribución del capital</h2>
+      <div class="donut-box">
+        <svg class="donut" viewBox="0 0 132 132" aria-label="Gráfica de capital pagado y pendiente">
+          <circle class="d-track" cx="66" cy="66" r="52"></circle>
+          <circle class="d-fill" id="donutFill" cx="66" cy="66" r="52"
+                  transform="rotate(-90 66 66)"></circle>
+          <text class="d-pct" id="donutPct" x="66" y="63" text-anchor="middle">0%</text>
+          <text class="d-lbl" x="66" y="80" text-anchor="middle">pagado</text>
+        </svg>
+        <div class="legend">
+          <div class="leg-item">
+            <span class="leg-dot p1"></span>
+            <div class="leg-body">
+              <div class="leg-lbl">Capital pagado</div>
+              <div class="leg-val num" id="legPagado">$ 0</div>
+            </div>
+          </div>
+          <div class="leg-item">
+            <span class="leg-dot p2"></span>
+            <div class="leg-body">
+              <div class="leg-lbl">Capital pendiente</div>
+              <div class="leg-val num" id="legPendiente">$ 3.968.020</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ===================== Resumen ===================== -->
+  <section class="card" id="cardResumen">
+    <h2>Resumen del préstamo</h2>
+    <div class="sum-grid" id="sumGrid"></div>
+    <div class="actions no-print">
+      <button class="btn btn-ghost" id="btnExport" type="button">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8M5 7l3 3 3-3M3 13h10" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Exportar PDF
+      </button>
+      <button class="btn btn-danger" id="btnReset" type="button">
+        <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M13 4a6 6 0 1 0 1.5 4M13 1v3h-3" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Reiniciar préstamo
+      </button>
+    </div>
+    <p class="hint no-print">El PDF se genera con el diálogo de impresión del navegador: elija «Guardar como PDF».</p>
+  </section>
+
+  <!-- ===================== Calendario ===================== -->
+  <section class="card">
+    <h2>Calendario de cortes · día 30 de cada mes</h2>
+    <div class="cal-strip" id="calStrip"></div>
+    <p class="hint">Cuando un mes no tiene día 30, se usa automáticamente el último día disponible.</p>
+  </section>
+
+  <!-- ===================== Simulador ===================== -->
+  <section class="card no-print">
+    <h2>¿Qué pasa si pago más?</h2>
+    <div class="sim-row">
+      <div class="sim-input-box">
+        <input class="field num" id="simInput" type="text" inputmode="numeric"
+               placeholder="Escriba un valor, ej. 700.000" aria-label="Valor a simular">
+        <div class="sim-err" id="simErr"></div>
+      </div>
+      <div class="sim-out">
+        <div class="sim-cell"><div class="sum-label">Nuevo saldo</div><div class="sum-value num" id="simSaldo">—</div></div>
+        <div class="sim-cell"><div class="sum-label">Nuevo pago mínimo</div><div class="sum-value num" id="simMinimo">—</div></div>
+        <div class="sim-cell"><div class="sum-label">Cuotas restantes</div><div class="sum-value" id="simCuotas">—</div></div>
+        <div class="sim-cell"><div class="sum-label">Porcentaje pagado</div><div class="sum-value" id="simPct">—</div></div>
+      </div>
+    </div>
+    <p class="sim-note">La simulación no registra ningún pago ni modifica el préstamo.</p>
+  </section>
+
+  <!-- ===================== Tabla ===================== -->
+  <section class="card" id="cardTabla">
+    <h2>Plan de pagos</h2>
+    <div class="table-scroll">
+      <table aria-label="Plan de pagos del préstamo">
+        <thead>
+          <tr>
+            <th>N.º</th><th>Fecha</th><th>Pago mínimo</th><th>Valor pagado</th>
+            <th>Saldo anterior</th><th>Saldo restante</th><th>Estado</th><th class="no-print">Acción</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+    <p class="hint no-print">Los pagos se registran en orden. El pago mínimo de los períodos futuros se recalcula tras cada pago.</p>
+  </section>
+
+  <!-- ===================== Historial ===================== -->
+  <section class="card no-print">
+    <h2>Historial de pagos</h2>
+    <div id="histList"><p class="hist-empty">Aún no se han registrado pagos.</p></div>
+  </section>
+
+  <footer>
+    CREDIT · AMPA — acuerdo familiar · 0% interés · Los datos se guardan únicamente en este dispositivo.
+  </footer>
+</div>
+
+<!-- ===================== Modal de pago ===================== -->
+<div class="overlay" id="payOverlay" role="dialog" aria-modal="true" aria-labelledby="payTitle">
+  <div class="modal">
+    <h3 id="payTitle">Realizar pago</h3>
+    <p class="m-sub" id="paySub">Registre el valor que desea abonar al préstamo.</p>
+    <div class="m-facts">
+      <div><span>Saldo actual</span><b class="num" id="paySaldo">—</b></div>
+      <div><span>Pago mínimo sugerido</span><b class="num" id="payMinimo">—</b></div>
+    </div>
+    <input class="field num" id="payInput" type="text" inputmode="numeric" aria-label="Valor a pagar">
+    <div class="chips" id="payChips"></div>
+    <div class="m-err" id="payErr"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="payCancel" type="button">Cancelar</button>
+      <button class="btn btn-mor" id="payOk" type="button">Confirmar pago</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== Modal de confirmación genérico ===================== -->
+<div class="overlay" id="confirmOverlay" role="dialog" aria-modal="true" aria-labelledby="confTitle">
+  <div class="modal">
+    <h3 id="confTitle">Confirmar</h3>
+    <p class="m-sub" id="confText"></p>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="confCancel" type="button">Cancelar</button>
+      <button class="btn btn-mor" id="confOk" type="button">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   CREDIT · AMPA — Lógica de la aplicación
+   ES5 puro por compatibilidad total con Safari iOS y GitHub Pages
+   (sin const/let, arrows, template literals, spread, destructuring,
+   async/await, Promise, ??, ?., replaceAll, closest, dataset).
+   Módulos de render aislados: si uno falla, el resto sigue vivo.
+   Toda excepción se reporta; ningún catch queda silencioso.
+   ============================================================ */
+(function () {
+  "use strict";
+
+  /* ---------- 0) Reporte de errores ---------- */
+  function reportar(contexto, err) {
+    try {
+      if (window.console && console.error) {
+        console.error("[CREDIT-AMPA] " + contexto, err);
+      }
+    } catch (e2) { /* el canal de reporte falló; nada más que hacer */ }
+  }
+
+  /* ---------- 1) Datos del préstamo (inmutables) ---------- */
+  var PRESTAMO = {
+    acreedora: "AMPA",
+    deudor: "Tomás Upegui Mazo",
+    total: 3968020,           // iPad 3.199.010 + Apple Pencil 769.010
+    cuotas: 12,
+    inicioAnio: 2026,
+    inicioMes: 6              // julio (0-indexado)
+  };
+  if (Object.freeze) { PRESTAMO = Object.freeze(PRESTAMO); }
+
+  var MESES = ["enero","febrero","marzo","abril","mayo","junio",
+               "julio","agosto","septiembre","octubre","noviembre","diciembre"];
+  var MESES_C = ["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+
+  /** Fecha de corte del período i (0-indexado): día 30 o el último
+      día del mes si éste no tiene 30 (p. ej. 28 feb 2027). */
+  function fechaPeriodo(i) {
+    var total = PRESTAMO.inicioMes + i;
+    var anio = PRESTAMO.inicioAnio + Math.floor(total / 12);
+    var mes = total % 12;
+    var ultimoDia = new Date(anio, mes + 1, 0).getDate();
+    var dia = ultimoDia < 30 ? ultimoDia : 30;
+    return {
+      dia: dia, mes: mes, anio: anio,
+      texto: dia + " " + MESES[mes] + " " + anio,
+      corto: dia + " " + MESES_C[mes] + " " + anio.toString().slice(2)
+    };
+  }
+
+  /* ---------- 2) Formato de moneda (a prueba de WebKit) ----------
+     Intl con currency y maximumFractionDigits:0 sin el mínimo lanza
+     RangeError en Safari. Se declaran ambos, prueba de humo y
+     fallback manual con separador de miles «.». */
+  function formatearManual(v) {
+    var neg = v < 0;
+    var s = String(Math.round(Math.abs(Number(v) || 0)));
+    var out = "";
+    while (s.length > 3) { out = "." + s.slice(-3) + out; s = s.slice(0, -3); }
+    return (neg ? "-" : "") + "$ " + s + out;
+  }
+  function crearFormateador() {
+    try {
+      if (!window.Intl || !Intl.NumberFormat) throw new Error("Intl no disponible");
+      var f = new Intl.NumberFormat("es-CO", {
+        style: "currency", currency: "COP",
+        minimumFractionDigits: 0, maximumFractionDigits: 0
+      });
+      var prueba = f.format(1234567);
+      if (typeof prueba !== "string" || prueba.indexOf("1") === -1) {
+        throw new Error("Formato inesperado: " + prueba);
+      }
+      return function (v) { return f.format(v); };
+    } catch (e) {
+      reportar("crearFormateador → formateador manual activo", e);
+      return formatearManual;
+    }
+  }
+  var COP = crearFormateador();
+
+  function fmtFechaHora(ts) {
+    var d = new Date(ts);
+    var h = d.getHours(), m = d.getMinutes();
+    return {
+      fecha: d.getDate() + " " + MESES[d.getMonth()] + " " + d.getFullYear(),
+      hora: (h < 10 ? "0" : "") + h + ":" + (m < 10 ? "0" : "") + m
+    };
+  }
+
+  /* ---------- 3) Persistencia (localStorage con respaldo) ---------- */
+  var STORE_KEY = "ca_prestamo_v1";
+  var THEME_KEY = "ca_theme";
+  var memStore = {};
+  function probarLocalStorage() {
+    try {
+      var k = "__ca_prueba__";
+      window.localStorage.setItem(k, "1");
+      window.localStorage.removeItem(k);
+      return true;
+    } catch (e) {
+      reportar("localStorage bloqueado → memoria de sesión", e);
+      return false;
+    }
+  }
+  var LS_OK = probarLocalStorage();
+  var store = {
+    get: function (k) {
+      if (LS_OK) {
+        try { return window.localStorage.getItem(k); }
+        catch (e) { reportar("store.get(" + k + ")", e); }
+      }
+      return (k in memStore) ? memStore[k] : null;
+    },
+    set: function (k, v) {
+      if (LS_OK) {
+        try { window.localStorage.setItem(k, v); }
+        catch (e) { reportar("store.set(" + k + ")", e); }
+      }
+      memStore[k] = v;
+    },
+    del: function (k) {
+      if (LS_OK) {
+        try { window.localStorage.removeItem(k); }
+        catch (e) { reportar("store.del(" + k + ")", e); }
+      }
+      delete memStore[k];
+    }
+  };
+
+  /* ---------- 4) Estado ----------
+     estado = { pagos: [{n, ts, valor, minimo, saldoAnterior, saldoNuevo}],
+                cancelado: timestamp|null }
+     Al cargar se reconstruye la cadena de saldos desde el total: los
+     valores son la única fuente de verdad, así el historial no puede
+     quedar inconsistente ni el saldo volverse negativo. */
+  function cargarEstado() {
+    var vacio = { pagos: [], cancelado: null };
+    try {
+      var raw = store.get(STORE_KEY);
+      if (!raw) return vacio;
+      var data = JSON.parse(raw);
+      if (!data || !(data.pagos instanceof Array)) return vacio;
+      var pagos = [];
+      var saldo = PRESTAMO.total;
+      for (var i = 0; i < data.pagos.length; i++) {
+        var p = data.pagos[i];
+        var valor = Math.round(Number(p && p.valor));
+        if (!isFinite(valor) || valor <= 0 || valor > saldo) break; // corta en el primer dato inválido
+        var minimo = calcularMinimo(saldo, pagos.length);
+        pagos.push({
+          n: pagos.length + 1,
+          ts: Number(p.ts) || (new Date()).getTime(),
+          valor: valor,
+          minimo: Math.round(Number(p.minimo)) > 0 ? Math.round(Number(p.minimo)) : minimo,
+          saldoAnterior: saldo,
+          saldoNuevo: saldo - valor
+        });
+        saldo -= valor;
+      }
+      var cancelado = null;
+      if (saldo === 0) {
+        cancelado = Number(data.cancelado) || (pagos.length ? pagos[pagos.length - 1].ts : null);
+      }
+      return { pagos: pagos, cancelado: cancelado };
+    } catch (e) {
+      reportar("cargarEstado → estado corrupto, se parte de cero", e);
+      return vacio;
+    }
+  }
+
+  /** Pago mínimo = saldo pendiente ÷ cuotas restantes (recalculado siempre).
+      Si solo queda una cuota (o ninguna), el mínimo es el saldo completo. */
+  function calcularMinimo(saldo, pagosHechos) {
+    if (saldo <= 0) return 0;
+    var restantes = PRESTAMO.cuotas - pagosHechos;
+    if (restantes <= 1) return saldo;
+    return Math.round(saldo / restantes);
+  }
+
+  var estado = cargarEstado();
+  function guardarEstado() {
+    try { store.set(STORE_KEY, JSON.stringify(estado)); }
+    catch (e) { reportar("guardarEstado", e); }
+  }
+
+  /* ---------- 5) Métricas derivadas ---------- */
+  function metricas() {
+    var n = estado.pagos.length;
+    var pagado = 0;
+    for (var i = 0; i < n; i++) pagado += estado.pagos[i].valor;
+    var saldo = PRESTAMO.total - pagado;
+    var restantes = saldo > 0 ? Math.max(1, PRESTAMO.cuotas - n) : 0;
+    return {
+      n: n,
+      pagado: pagado,
+      saldo: saldo,
+      restantes: restantes,
+      minimo: calcularMinimo(saldo, n),
+      proxima: saldo > 0 ? fechaPeriodo(n) : null,
+      pct: PRESTAMO.total > 0 ? (pagado / PRESTAMO.total * 100) : 0,
+      terminado: saldo === 0
+    };
+  }
+
+  /** Redondeo de porcentaje a un decimal, sin toFixed sorpresas. */
+  function pct1(v) { return Math.round(v * 10) / 10; }
+
+  /* ---------- 6) Utilidades DOM y parseo ---------- */
+  function $(id) { return document.getElementById(id); }
+
+  /** Convierte la entrada del usuario en un entero COP.
+      Acepta puntos, comas, espacios y símbolo $ como separadores.
+      Devuelve { ok, valor, error } — nunca lanza. */
+  function parsearValor(texto) {
+    if (texto === null || texto === undefined) return { ok: false, error: "Ingrese un valor." };
+    var limpio = String(texto).replace(/[\s$\.,]/g, "");
+    if (limpio.length === 0) return { ok: false, error: "Ingrese un valor." };
+    if (!/^\d+$/.test(limpio)) return { ok: false, error: "Solo se permiten números." };
+    var v = parseInt(limpio, 10);
+    if (!isFinite(v)) return { ok: false, error: "Valor no válido." };
+    if (v === 0) return { ok: false, error: "El valor debe ser mayor que cero." };
+    return { ok: true, valor: v };
+  }
+
+  /** Valida un monto contra el saldo actual. */
+  function validarPago(texto, saldo) {
+    var r = parsearValor(texto);
+    if (!r.ok) return r;
+    if (r.valor > saldo) {
+      return { ok: false, error: "El valor supera el saldo pendiente (" + COP(saldo) + ")." };
+    }
+    return r;
+  }
+
+  function buscarBoton(el, attr) {
+    while (el && el !== document) {
+      if (el.tagName === "BUTTON" && el.getAttribute && el.getAttribute(attr) !== null) return el;
+      el = el.parentNode;
+    }
+    return null;
+  }
+
+  /* ---------- 7) Render (módulos aislados) ---------- */
+  var CHECK_SVG = '<svg class="check" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 5"/></svg>';
+  var CIRCUNF = 2 * Math.PI * 52; // circunferencia del donut r=52
+
+  function renderHero(m) {
+    $("heroSaldo").innerHTML = COP(m.saldo);
+    $("heroMinimo").innerHTML = m.terminado ? COP(0) : COP(m.minimo);
+    $("heroFecha").innerHTML = m.proxima ? m.proxima.texto : "&mdash;";
+    if (m.terminado) {
+      $("heroEstado").innerHTML = '<span class="dot"></span>Cancelado';
+      $("heroEstado").className = "badge done";
+    } else {
+      $("heroEstado").innerHTML = '<span class="dot"></span>Al día';
+      $("heroEstado").className = "badge";
+    }
+  }
+
+  function renderCelebracion(m) {
+    var p = $("party");
+    if (m.terminado) {
+      p.style.display = "block";
+      if (estado.cancelado) {
+        var fh = fmtFechaHora(estado.cancelado);
+        $("partyFecha").innerHTML = "Cancelado el " + fh.fecha + " a las " + fh.hora + ".";
+      }
+    } else {
+      p.style.display = "none";
+    }
+  }
+
+  function renderProgreso(m) {
+    var pcto = pct1(m.pct);
+    $("pct").innerHTML = pcto + "%";
+    $("fill").style.width = Math.min(100, m.pct) + "%";
+    $("progressLbl").innerHTML = m.n + (m.n === 1 ? " pago realizado" : " pagos realizados");
+    $("progressSub").innerHTML =
+      COP(m.pagado) + " abonados de " + COP(PRESTAMO.total) +
+      (m.terminado ? " · préstamo cancelado" : " · " + m.restantes + " cuotas restantes");
+  }
+
+  function renderDonut(m) {
+    var frac = PRESTAMO.total > 0 ? m.pagado / PRESTAMO.total : 0;
+    var offset = CIRCUNF * (1 - frac);
+    var d = $("donutFill");
+    d.style.strokeDasharray = CIRCUNF + " " + CIRCUNF;
+    d.style.strokeDashoffset = String(offset);
+    d.setAttribute("stroke-dasharray", CIRCUNF + " " + CIRCUNF); // respaldo por atributo
+    d.setAttribute("stroke-dashoffset", String(offset));
+    $("donutPct").textContent = pct1(m.pct) + "%";
+    $("legPagado").innerHTML = COP(m.pagado);
+    $("legPendiente").innerHTML = COP(m.saldo);
+  }
+
+  function renderResumen(m) {
+    var items = [
+      ["Saldo pendiente", COP(m.saldo), "mor"],
+      ["Total financiado", COP(PRESTAMO.total), ""],
+      ["Capital pagado", COP(m.pagado), "ok"],
+      ["Capital restante", COP(m.saldo), ""],
+      ["Pagos realizados", String(m.n), "ok"],
+      ["Cuotas restantes", String(m.restantes), ""],
+      ["Pago mínimo actual", m.terminado ? "&mdash;" : COP(m.minimo), "mor"],
+      ["Próxima fecha", m.proxima ? m.proxima.texto : "&mdash;", ""],
+      ["Porcentaje pagado", pct1(m.pct) + "%", "mor"]
+    ];
+    var html = "";
+    for (var i = 0; i < items.length; i++) {
+      html += '<div class="sum-item"><div class="sum-label">' + items[i][0] +
+              '</div><div class="sum-value ' + items[i][2] + '">' + items[i][1] +
+              '</div></div>';
+    }
+    $("sumGrid").innerHTML = html;
+  }
+
+  function renderCalendario(m) {
+    var html = "";
+    var totalPeriodos = Math.max(PRESTAMO.cuotas, m.n + (m.terminado ? 0 : 1));
+    for (var i = 0; i < totalPeriodos; i++) {
+      var f = fechaPeriodo(i);
+      var cls = "cal-chip";
+      if (i < m.n) cls += " paid";
+      else if (!m.terminado && i === m.n) cls += " next";
+      html += '<div class="' + cls + '">' +
+        '<div class="c-n">Corte ' + (i + 1) + '</div>' +
+        '<div class="c-f">' + f.corto + '</div></div>';
+    }
+    $("calStrip").innerHTML = html;
+  }
+
+  function renderTabla(m, justPaidN) {
+    var filas = Math.max(PRESTAMO.cuotas, m.n + (m.terminado ? 0 : 1));
+    var html = "";
+    for (var i = 0; i < filas; i++) {
+      var numero = i + 1;
+      var f = fechaPeriodo(i);
+      var celdas, estadoHtml, accion, cls = "";
+      if (i < m.n) {
+        var p = estado.pagos[i];
+        estadoHtml = '<span class="state ok">' + CHECK_SVG + 'Pagada</span>';
+        accion = '<button class="btn btn-pay" type="button" disabled>Realizar pago</button>';
+        cls = "paid" + (numero === justPaidN ? " just-paid" : "");
+        celdas = "<td>" + COP(p.minimo) + "</td><td>" + COP(p.valor) + "</td>" +
+                 "<td>" + COP(p.saldoAnterior) + "</td><td>" + COP(p.saldoNuevo) + "</td>";
+      } else if (m.terminado) {
+        estadoHtml = '<span class="state libre">Sin saldo</span>';
+        accion = '<button class="btn btn-pay" type="button" disabled>Realizar pago</button>';
+        celdas = "<td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td>";
+      } else {
+        var esSiguiente = i === m.n;
+        estadoHtml = '<span class="state pend">Pendiente</span>';
+        accion = '<button class="btn btn-pay" type="button" data-pagar="1"' +
+                 (esSiguiente ? "" : " disabled") +
+                 ' aria-label="Realizar pago del período ' + numero + '">Realizar pago</button>';
+        // Proyección: el mínimo mostrado en pendientes es el mínimo actual
+        celdas = "<td>" + (esSiguiente ? COP(m.minimo) : "&mdash;") + "</td>" +
+                 "<td>&mdash;</td>" +
+                 "<td>" + (esSiguiente ? COP(m.saldo) : "&mdash;") + "</td>" +
+                 "<td>&mdash;</td>";
+      }
+      html += "<tr" + (cls ? ' class="' + cls + '"' : "") + ">" +
+        "<td>" + numero + "</td><td>" + f.texto + "</td>" + celdas +
+        "<td>" + estadoHtml + '</td><td class="no-print">' + accion + "</td></tr>";
+    }
+    $("tbody").innerHTML = html;
+  }
+
+  function renderHistorial() {
+    var cont = $("histList");
+    if (estado.pagos.length === 0) {
+      cont.innerHTML = '<p class="hist-empty">Aún no se han registrado pagos.</p>';
+      return;
+    }
+    var lista = estado.pagos.slice().reverse();
+    var html = "";
+    for (var i = 0; i < lista.length; i++) {
+      var p = lista[i];
+      var fh = fmtFechaHora(p.ts);
+      html += '<div class="hist-item">' +
+        '<div class="hist-ico">' + CHECK_SVG + '</div>' +
+        '<div class="hist-body">' +
+          '<div class="hist-title">Pago ' + p.n + ' registrado</div>' +
+          '<div class="hist-meta">' + fh.fecha + ' · ' + fh.hora +
+          ' · saldo ' + COP(p.saldoAnterior) + ' → ' + COP(p.saldoNuevo) + '</div>' +
+        '</div>' +
+        '<div class="hist-amount"><b class="num">' + COP(p.valor) + '</b>' +
+        '<small>abonado</small></div>' +
+      '</div>';
+    }
+    cont.innerHTML = html;
+  }
+
+  function renderSimulador(m) {
+    // Reinicia la salida del simulador con el estado vigente
+    simular($("simInput").value, m);
+  }
+
+  function renderTodo(justPaidN) {
+    var m;
+    try { m = metricas(); }
+    catch (e) { reportar("metricas", e); return; }
+    try { renderHero(m); } catch (e1) { reportar("renderHero", e1); }
+    try { renderCelebracion(m); } catch (e2) { reportar("renderCelebracion", e2); }
+    try { renderProgreso(m); } catch (e3) { reportar("renderProgreso", e3); }
+    try { renderDonut(m); } catch (e4) { reportar("renderDonut", e4); }
+    try { renderResumen(m); } catch (e5) { reportar("renderResumen", e5); }
+    try { renderCalendario(m); } catch (e6) { reportar("renderCalendario", e6); }
+    try { renderTabla(m, justPaidN); } catch (e7) { reportar("renderTabla", e7); }
+    try { renderHistorial(); } catch (e8) { reportar("renderHistorial", e8); }
+    try { renderSimulador(m); } catch (e9) { reportar("renderSimulador", e9); }
+  }
+
+  /* ---------- 8) Simulador (no modifica el préstamo) ---------- */
+  function simular(texto, mPrevio) {
+    var m = mPrevio || metricas();
+    var err = $("simErr");
+    var vacio = String(texto || "").replace(/\s/g, "") === "";
+    if (m.terminado) {
+      err.innerHTML = "";
+      $("simSaldo").innerHTML = COP(0);
+      $("simMinimo").innerHTML = "&mdash;";
+      $("simCuotas").innerHTML = "0";
+      $("simPct").innerHTML = "100%";
+      return;
+    }
+    if (vacio) {
+      err.innerHTML = "";
+      $("simSaldo").innerHTML = "&mdash;";
+      $("simMinimo").innerHTML = "&mdash;";
+      $("simCuotas").innerHTML = "&mdash;";
+      $("simPct").innerHTML = "&mdash;";
+      return;
+    }
+    var r = validarPago(texto, m.saldo);
+    if (!r.ok) {
+      err.innerHTML = r.error;
+      $("simSaldo").innerHTML = "&mdash;";
+      $("simMinimo").innerHTML = "&mdash;";
+      $("simCuotas").innerHTML = "&mdash;";
+      $("simPct").innerHTML = "&mdash;";
+      return;
+    }
+    err.innerHTML = "";
+    var nuevoSaldo = m.saldo - r.valor;
+    var nuevosHechos = m.n + 1;
+    var nuevasRestantes = nuevoSaldo > 0 ? Math.max(1, PRESTAMO.cuotas - nuevosHechos) : 0;
+    var nuevoMinimo = calcularMinimo(nuevoSaldo, nuevosHechos);
+    var nuevoPct = pct1((PRESTAMO.total - nuevoSaldo) / PRESTAMO.total * 100);
+    $("simSaldo").innerHTML = COP(nuevoSaldo);
+    $("simMinimo").innerHTML = nuevoSaldo > 0 ? COP(nuevoMinimo) : "&mdash;";
+    $("simCuotas").innerHTML = String(nuevasRestantes);
+    $("simPct").innerHTML = nuevoPct + "%";
+  }
+
+  /* ---------- 9) Modal de pago ---------- */
+  var pagoAbierto = false;
+
+  function abrirModalPago() {
+    try {
+      var m = metricas();
+      if (m.terminado || pagoAbierto) return; // no permitir pagar dos veces ni con saldo cero
+      pagoAbierto = true;
+      $("paySaldo").innerHTML = COP(m.saldo);
+      $("payMinimo").innerHTML = COP(m.minimo);
+      $("payInput").value = String(m.minimo); // prellenado con el mínimo, editable
+      $("payErr").innerHTML = "";
+      // Montos rápidos: mínimo, valores frecuentes que quepan y todo el saldo
+      var chips = [["Mínimo " + COP(m.minimo), m.minimo]];
+      var sugeridos = [500000, 700000, 1000000, 1500000];
+      for (var i = 0; i < sugeridos.length; i++) {
+        if (sugeridos[i] < m.saldo) chips.push([COP(sugeridos[i]), sugeridos[i]]);
+      }
+      chips.push(["Todo el saldo", m.saldo]);
+      var html = "";
+      for (var j = 0; j < chips.length; j++) {
+        html += '<button class="chip-btn" type="button" data-monto="' + chips[j][1] + '">' +
+                chips[j][0] + '</button>';
+      }
+      $("payChips").innerHTML = html;
+      $("payOverlay").className = "overlay open";
+      try { $("payInput").focus(); } catch (ef) { reportar("abrirModalPago → focus", ef); }
+    } catch (e) {
+      pagoAbierto = false;
+      reportar("abrirModalPago", e);
+    }
+  }
+
+  function cerrarModalPago() {
+    $("payOverlay").className = "overlay";
+    pagoAbierto = false;
+  }
+
+  function confirmarPago() {
+    try {
+      var m = metricas();
+      if (m.terminado) { cerrarModalPago(); return; }
+      var r = validarPago($("payInput").value, m.saldo);
+      if (!r.ok) {
+        $("payErr").innerHTML = r.error;
+        return;
+      }
+      registrarPago(r.valor, m);
+      cerrarModalPago();
+    } catch (e) {
+      reportar("confirmarPago", e);
+    }
+  }
+
+  /* ---------- 10) Registro de pagos (única vía de mutación) ---------- */
+  function registrarPago(valor, mPrevio) {
+    var m = mPrevio || metricas();
+    // Guardas de consistencia: nunca saldo negativo, nunca pago doble
+    if (m.terminado || valor <= 0 || valor > m.saldo) return;
+    var ahora = (new Date()).getTime();
+    estado.pagos.push({
+      n: m.n + 1,
+      ts: ahora,
+      valor: valor,
+      minimo: m.minimo,
+      saldoAnterior: m.saldo,
+      saldoNuevo: m.saldo - valor
+    });
+    if (m.saldo - valor === 0) {
+      estado.cancelado = ahora; // fecha de cancelación automática
+    }
+    guardarEstado();
+    $("simInput").value = "";
+    renderTodo(m.n + 1);
+  }
+
+  /* ---------- 11) Confirmación genérica y reinicio ---------- */
+  function confirmar(titulo, texto, okLabel, peligro, alTerminar) {
+    try {
+      $("confTitle").innerHTML = titulo;
+      $("confText").innerHTML = texto;
+      var ok = $("confOk");
+      ok.innerHTML = okLabel;
+      ok.className = "btn " + (peligro ? "btn-danger" : "btn-mor");
+      $("confirmOverlay").className = "overlay open";
+      var fin = false;
+      function cerrar(res) {
+        if (fin) return;
+        fin = true;
+        $("confirmOverlay").className = "overlay";
+        ok.onclick = null;
+        $("confCancel").onclick = null;
+        $("confirmOverlay").onclick = null;
+        alTerminar(res);
+      }
+      ok.onclick = function () { cerrar(true); };
+      $("confCancel").onclick = function () { cerrar(false); };
+      $("confirmOverlay").onclick = function (e) {
+        var ev = e || window.event;
+        if ((ev.target || ev.srcElement) === $("confirmOverlay")) cerrar(false);
+      };
+      try { ok.focus(); } catch (ef) { reportar("confirmar → focus", ef); }
+    } catch (e) {
+      reportar("confirmar", e);
+      alTerminar(false);
+    }
+  }
+
+  function reiniciar() {
+    confirmar(
+      "Reiniciar préstamo",
+      "Se borrará todo el historial de pagos, el saldo volverá a " + COP(PRESTAMO.total) +
+      " y esta acción no se puede deshacer. ¿Desea continuar?",
+      "Borrar todo", true,
+      function (ok) {
+        if (!ok) return;
+        estado = { pagos: [], cancelado: null };
+        store.del(STORE_KEY);
+        $("simInput").value = "";
+        renderTodo();
+      }
+    );
+  }
+
+  function exportarPDF() {
+    try {
+      var fh = fmtFechaHora((new Date()).getTime());
+      $("printDate").innerHTML = fh.fecha + ", " + fh.hora;
+      window.print();
+    } catch (e) { reportar("exportarPDF", e); }
+  }
+
+  /* ---------- 12) Tema ---------- */
+  function aplicarTema(t) {
+    try {
+      document.documentElement.setAttribute("data-theme", t);
+      $("themeToggle").checked = (t === "dark");
+      store.set(THEME_KEY, t);
+    } catch (e) { reportar("aplicarTema", e); }
+  }
+
+  /* ---------- 13) Inicialización (subsistemas aislados) ---------- */
+  function iniciar() {
+    try {
+      var warn = $("jsWarn");
+      if (warn && warn.parentNode) warn.parentNode.removeChild(warn);
+    } catch (eW) { reportar("iniciar → jsWarn", eW); }
+
+    // Tema guardado o preferencia del sistema
+    try {
+      var guardado = store.get(THEME_KEY);
+      var oscuro = false;
+      try {
+        oscuro = !!(window.matchMedia &&
+          window.matchMedia("(prefers-color-scheme: dark)").matches);
+      } catch (eM) { reportar("iniciar → matchMedia", eM); }
+      aplicarTema(guardado === "dark" || guardado === "light" ? guardado : (oscuro ? "dark" : "light"));
+      $("themeToggle").onchange = function () {
+        aplicarTema(this.checked ? "dark" : "light");
+      };
+    } catch (eT) { reportar("iniciar → tema", eT); }
+
+    // Botones de la tabla (delegación sin closest/dataset)
+    try {
+      $("tbody").onclick = function (e) {
+        var ev = e || window.event;
+        var btn = buscarBoton(ev.target || ev.srcElement, "data-pagar");
+        if (btn && !btn.disabled) abrirModalPago();
+      };
+    } catch (eB) { reportar("iniciar → tabla", eB); }
+
+    // Modal de pago
+    try {
+      $("payCancel").onclick = cerrarModalPago;
+      $("payOk").onclick = confirmarPago;
+      $("payOverlay").onclick = function (e) {
+        var ev = e || window.event;
+        if ((ev.target || ev.srcElement) === $("payOverlay")) cerrarModalPago();
+      };
+      $("payChips").onclick = function (e) {
+        var ev = e || window.event;
+        var btn = buscarBoton(ev.target || ev.srcElement, "data-monto");
+        if (btn) {
+          $("payInput").value = btn.getAttribute("data-monto");
+          $("payErr").innerHTML = "";
+        }
+      };
+      $("payInput").oninput = function () { $("payErr").innerHTML = ""; };
+    } catch (eP) { reportar("iniciar → modal pago", eP); }
+
+    // Simulador en vivo
+    try {
+      $("simInput").oninput = function () { simular(this.value); };
+    } catch (eS) { reportar("iniciar → simulador", eS); }
+
+    // Acciones generales
+    try {
+      $("btnReset").onclick = reiniciar;
+      $("btnExport").onclick = exportarPDF;
+    } catch (eA) { reportar("iniciar → acciones", eA); }
+
+    renderTodo();
+    window.__CA_BOOT_OK__ = true;
+  }
+
+  try {
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", function () {
+        try { iniciar(); } catch (e) { reportar("iniciar", e); }
+      });
+    } else {
+      iniciar();
+    }
+  } catch (e) {
+    reportar("arranque", e);
+  }
+})();
+</script>
+</body>
+</html>

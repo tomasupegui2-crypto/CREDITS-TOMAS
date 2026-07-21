@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#3A2A08">
+<title>CREDIT'S TOMAS — Centro Financiero Personal</title>
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ===================== Encabezado ===================== -->
+  <header>
+    <div class="logo" aria-hidden="true"><span>CT</span></div>
+    <div class="brand">
+      <h1>CREDIT'S <span class="tomas">TOMAS</span></h1>
+      <p>Centro Financiero Personal</p>
+    </div>
+    <label class="switch" title="Modo oscuro">
+      <input type="checkbox" id="themeToggle" aria-label="Activar modo oscuro">
+      <span class="slider"></span>
+    </label>
+  </header>
+
+  <!-- ===================== Tarjeta principal (misma que AMPA, dorada) ===================== -->
+  <section class="hero" aria-label="Resumen general">
+    <div class="hero-top">
+      <div>
+        <div class="hero-eyebrow">Centro financiero personal</div>
+        <div class="hero-name">Tomás Upegui Mazo</div>
+      </div>
+      <div class="hero-brand">CREDIT'S TOMAS</div>
+    </div>
+    <div class="hero-balance" id="gSaldo">$ 15.553.812</div>
+    <div class="hero-balance-label">Saldo pendiente total</div>
+    <div class="hero-grid">
+      <div class="hero-cell">
+        <div class="hero-eyebrow">Patrimonio financiado</div>
+        <strong class="num" id="gPatrimonio">$ 17.968.020</strong>
+      </div>
+      <div class="hero-cell">
+        <div class="hero-eyebrow">Próximo pago</div>
+        <strong id="gProxima">30 sep 2026</strong>
+      </div>
+      <div class="hero-cell">
+        <div class="hero-eyebrow">Estado</div>
+        <span class="badge" id="gEstado"><span class="dot"></span>Al día</span>
+      </div>
+    </div>
+    <div class="hero-progress">
+      <div class="track"><div class="fill" id="gFill" style="width:13.4%"></div></div>
+      <div class="hp-row">
+        <span class="hp-lbl" id="gActivos">Progreso global · 2 créditos activos</span>
+        <span class="hp-pct" id="gPct">13,4%</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== Mis créditos (misma tarjeta héroe, más pequeña) ===================== -->
+  <section class="card" style="background:transparent;border:none;box-shadow:none;padding:0;margin-top:20px">
+    <h2 style="padding:0 4px">Mis créditos</h2>
+    <div class="creditos">
+
+      <!-- GORDO · verde -->
+      <a class="hero mini verde" href="gordo/index.html" aria-label="Abrir CREDIT · GORDO" data-modulo="gordo">
+        <div class="hero-top">
+          <div>
+            <div class="hero-eyebrow">Crédito personal · 6% NA</div>
+            <div class="hero-name">CREDIT · GORDO</div>
+          </div>
+          <div class="hero-brand">CG</div>
+        </div>
+        <div class="hero-balance" data-campo="saldo">$ 12.785.792</div>
+        <div class="hero-balance-label">Saldo pendiente</div>
+        <div class="hero-grid">
+          <div class="hero-cell">
+            <div class="hero-eyebrow">Próxima cuota</div>
+            <strong class="num" data-campo="proxima">15 sep · $ 472.719</strong>
+          </div>
+          <div class="hero-cell">
+            <div class="hero-eyebrow">Estado</div>
+            <span class="badge" data-campo="estado"><span class="dot"></span>Al día</span>
+          </div>
+        </div>
+        <div class="mtrack"><div class="mfill" data-campo="fill" style="width:8.7%"></div></div>
+        <div class="mini-foot">
+          <span class="mini-pct" data-campo="pct">8,7% pagado</span>
+          <span class="btn-entrar">Entrar <i aria-hidden="true">→</i></span>
+        </div>
+      </a>
+
+      <!-- AMPA · morado -->
+      <a class="hero mini morado" href="ampa/index.html" aria-label="Abrir CREDIT · AMPA" data-modulo="ampa">
+        <div class="hero-top">
+          <div>
+            <div class="hero-eyebrow">Préstamo familiar · 0% interés</div>
+            <div class="hero-name">CREDIT · AMPA</div>
+          </div>
+          <div class="hero-brand">CA</div>
+        </div>
+        <div class="hero-balance" data-campo="saldo">$ 2.768.020</div>
+        <div class="hero-balance-label">Saldo pendiente</div>
+        <div class="hero-grid">
+          <div class="hero-cell">
+            <div class="hero-eyebrow">Próximo pago</div>
+            <strong class="num" data-campo="proxima">30 sep · $ 276.802</strong>
+          </div>
+          <div class="hero-cell">
+            <div class="hero-eyebrow">Estado</div>
+            <span class="badge" data-campo="estado"><span class="dot"></span>Al día</span>
+          </div>
+        </div>
+        <div class="mtrack"><div class="mfill" data-campo="fill" style="width:30.2%"></div></div>
+        <div class="mini-foot">
+          <span class="mini-pct" data-campo="pct">30,2% pagado</span>
+          <span class="btn-entrar">Entrar <i aria-hidden="true">→</i></span>
+        </div>
+      </a>
+
+    </div>
+  </section>
+
+  <!-- ===================== Patrimonio financiado (componente prod de AMPA) ===================== -->
+  <section class="card">
+    <h2>Patrimonio financiado</h2>
+    <div class="prod">
+      <div class="prod-ico" aria-hidden="true">🟢</div>
+      <div class="prod-body">
+        <div class="prod-name">CREDIT · GORDO</div>
+        <div class="prod-sub">Crédito personal</div>
+      </div>
+      <div class="prod-val num" id="gTotGordo">$ 14.000.000</div>
+    </div>
+    <div class="prod">
+      <div class="prod-ico" aria-hidden="true">🟣</div>
+      <div class="prod-body">
+        <div class="prod-name">CREDIT · AMPA</div>
+        <div class="prod-sub">Préstamo familiar</div>
+      </div>
+      <div class="prod-val num" id="gTotAmpa">$ 3.968.020</div>
+    </div>
+    <div class="prod-total">
+      <span>Total financiado</span>
+      <b class="num" id="gTotal">$ 17.968.020</b>
+    </div>
+    <span class="zero-tag" id="gPagadoTag">Capital pagado hasta hoy · $ 2.414.208</span>
+  </section>
+
+  <!-- ===================== Actividad reciente (componente hist de AMPA) ===================== -->
+  <section class="card">
+    <h2>Actividad reciente</h2>
+    <div id="gActividad">
+    <div class="hist-item">
+      <div class="hist-ico morado">CA</div>
+      <div class="hist-body">
+        <div class="hist-title">Pago registrado · AMPA</div>
+        <div class="hist-meta">30 ago 2026 · 14:32</div>
+      </div>
+      <div class="hist-amount"><b class="num">$ 500.000</b><small>abonado</small></div>
+    </div>
+    <div class="hist-item">
+      <div class="hist-ico morado">CA</div>
+      <div class="hist-body">
+        <div class="hist-title">Pago registrado · AMPA</div>
+        <div class="hist-meta">30 jul 2026 · 09:10</div>
+      </div>
+      <div class="hist-amount"><b class="num">$ 700.000</b><small>abonado</small></div>
+    </div>
+    <div class="hist-item">
+      <div class="hist-ico verde">CG</div>
+      <div class="hist-body">
+        <div class="hist-title">Cuota pagada · GORDO</div>
+        <div class="hist-meta">15 jul 2026 · 18:05</div>
+      </div>
+      <div class="hist-amount"><b class="num">$ 472.719</b><small>cuota 3</small></div>
+    </div>
+    <div class="hist-item">
+      <div class="hist-ico verde">CG</div>
+      <div class="hist-body">
+        <div class="hist-title">Cuota pagada · GORDO</div>
+        <div class="hist-meta">15 jun 2026 · 11:47</div>
+      </div>
+      <div class="hist-amount"><b class="num">$ 472.719</b><small>cuota 2</small></div>
+    </div>
+  </section>
+
+    </div>
+  <!-- ===================== Acciones rápidas (chips de AMPA) ===================== -->
+  <section class="card">
+    <h2>Acciones rápidas</h2>
+    <div class="chips">
+      <button class="chip-btn" type="button">
+        <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8M5 7l3 3 3-3M3 13h10" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Exportar resumen
+      </button>
+      <button class="chip-btn" type="button">
+        <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2a6 6 0 1 0 6 6 4.5 4.5 0 0 1-6-6z" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Modo oscuro
+      </button>
+      <button class="chip-btn" type="button">
+        <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.2" stroke="currentColor" stroke-width="1.5" fill="none"/><path d="M8 2v1.8M8 12.2V14M2 8h1.8M12.2 8H14M3.8 3.8l1.3 1.3M10.9 10.9l1.3 1.3M12.2 3.8l-1.3 1.3M5.1 10.9l-1.3 1.3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        Configuración
+      </button>
+      <button class="chip-btn" type="button">
+        <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.5" fill="none"/><path d="M8 7v4M8 5h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        Acerca de
+      </button>
+    </div>
+  </section>
+
+  <footer>
+    CREDIT'S TOMAS — Centro Financiero Personal · Administra todos tus créditos en un solo lugar.
+  </footer>
+</div>
+
+<script src="js/dashboard.js"></script>
+</body>
+</html>

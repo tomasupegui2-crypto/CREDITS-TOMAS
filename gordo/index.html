@@ -1,0 +1,1068 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0C2B26">
+<title>CREDIT · GORDO — Crédito Personal</title>
+<style>
+/* ============================================================
+   CREDIT · GORDO — Sistema de gestión de crédito personal
+   Archivo único, sin dependencias externas.
+   CSS mobile-first: base = iPhone; min-width:600px = escritorio.
+   Compatibilidad objetivo: Safari iOS (incluida la app Archivos),
+   Chrome, Edge, Firefox, Android WebView.
+   ============================================================ */
+
+/* ---------- Tokens de diseño ---------- */
+:root{
+  --bg:#F2F5F4;
+  --surface:#FFFFFF;
+  --surface-2:#F7FAF9;
+  --ink:#122320;
+  --ink-soft:#4A5C57;
+  --ink-faint:#7E8F8A;
+  --line:#E2E9E7;
+  --primary:#0C2B26;          /* petróleo profundo */
+  --primary-2:#134139;
+  --accent:#0FA678;           /* esmeralda */
+  --accent-soft:#E2F5EE;
+  --gold:#C9973F;             /* detalle dorado */
+  --danger:#B4453A;
+  --danger-soft:#F9ECEA;
+  --paid:#0FA678;
+  --shadow-card:0 1px 2px rgba(12,43,38,.06),0 8px 24px rgba(12,43,38,.08);
+  --shadow-hero:0 12px 40px rgba(12,43,38,.28);
+  --radius:18px;
+  --radius-sm:12px;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+html[data-theme="dark"]{
+  --bg:#0B1412;
+  --surface:#132320;
+  --surface-2:#0F1C19;
+  --ink:#E9F2EF;
+  --ink-soft:#A9BDB7;
+  --ink-faint:#748B84;
+  --line:#1E332E;
+  --primary:#0E332D;
+  --primary-2:#175247;
+  --accent:#22C08F;
+  --accent-soft:#123B30;
+  --gold:#D9AC5C;
+  --danger:#E07A6E;
+  --danger-soft:#3A211E;
+  --shadow-card:0 1px 2px rgba(0,0,0,.25),0 8px 24px rgba(0,0,0,.35);
+  --shadow-hero:0 12px 40px rgba(0,0,0,.5);
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{
+  font-family:var(--font);
+  background:var(--bg);
+  color:var(--ink);
+  line-height:1.45;
+  min-height:100vh;
+  padding-bottom:0;
+  padding-bottom:env(safe-area-inset-bottom); /* fallback previo para Safari antiguo */
+  transition:background .3s ease,color .3s ease;
+}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+/* Foco accesible: reglas separadas para que un pseudo-selector no
+   soportado (:focus-visible) no invalide la regla completa en WebKit. */
+button:focus{outline:3px solid var(--accent);outline-offset:2px}
+button:focus:not(:focus-visible){outline:none}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.switch input:focus+.slider{outline:3px solid var(--accent);outline-offset:2px}
+
+/* Base móvil (iPhone) */
+.wrap{max-width:1060px;margin:0 auto;padding:0 12px 56px}
+
+/* Números tabulares en toda cifra monetaria */
+.num,td,.kpi-value,.sum-value,.hero-balance{font-variant-numeric:tabular-nums}
+
+/* ---------- Aviso de JavaScript (lo elimina el arranque de la app) ---------- */
+.js-warn{
+  margin:14px 0 0;padding:12px 14px;border-radius:12px;font-size:13px;
+  background:#FFF6E5;border:1px solid #E8CE9A;color:#7A5B1E;
+}
+
+/* ---------- Encabezado ---------- */
+header{
+  display:flex;align-items:center;
+  padding:14px 2px 14px;
+}
+.logo{
+  width:46px;height:46px;flex:none;border-radius:14px;margin-right:14px;
+  background:linear-gradient(135deg,var(--primary) 0%,var(--primary-2) 55%,var(--accent) 160%);
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 4px 12px rgba(12,43,38,.3);
+  position:relative;overflow:hidden;
+}
+.logo::after{ /* brillo diagonal */
+  content:"";position:absolute;top:0;right:0;bottom:0;left:0;
+  background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.16) 50%,transparent 60%);
+}
+.logo span{
+  color:#fff;font-weight:800;font-size:19px;letter-spacing:.5px;
+  font-family:var(--font);
+}
+.brand{flex:1;min-width:0}
+.brand h1{font-size:17px;font-weight:800;letter-spacing:.06em}
+.brand h1 b{color:var(--accent)}
+.brand p{font-size:12px;color:var(--ink-faint);letter-spacing:.04em;text-transform:uppercase}
+
+/* Interruptor de modo oscuro */
+.switch{position:relative;width:56px;height:32px;flex:none;margin-left:14px}
+.switch input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.slider{
+  position:absolute;top:0;right:0;bottom:0;left:0;
+  border-radius:999px;background:var(--line);
+  transition:background .25s ease;pointer-events:none;
+}
+.slider::before{
+  content:"☀️";font-size:14px;line-height:26px;text-align:center;
+  position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;
+  background:var(--surface);box-shadow:0 1px 4px rgba(0,0,0,.25);
+  transition:transform .25s ease;
+}
+.switch input:checked+.slider{background:var(--primary-2)}
+.switch input:checked+.slider::before{content:"🌙";transform:translateX(24px)}
+
+/* ---------- Tarjeta héroe (estilo tarjeta bancaria) ---------- */
+.hero{
+  border-radius:24px;color:#fff;
+  background:
+    radial-gradient(120% 160% at 85% -20%,rgba(15,166,120,.55) 0%,transparent 55%),
+    radial-gradient(90% 120% at -10% 110%,rgba(201,151,63,.35) 0%,transparent 50%),
+    linear-gradient(150deg,#0C2B26 0%,#123B34 60%,#0C2B26 100%);
+  box-shadow:var(--shadow-hero);
+  padding:24px 22px 20px;position:relative;overflow:hidden;
+  animation:rise .5s ease both;
+}
+.hero::before{ /* trama sutil de círculos, textura de tarjeta */
+  content:"";position:absolute;right:-70px;top:-70px;width:260px;height:260px;border-radius:50%;
+  border:1.5px solid rgba(255,255,255,.08);
+  box-shadow:0 0 0 40px rgba(255,255,255,.04),0 0 0 90px rgba(255,255,255,.025);
+}
+.hero-top{display:flex;justify-content:space-between;align-items:flex-start;position:relative}
+.hero-label{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.65)}
+.hero-product{font-size:15px;font-weight:700;margin-top:2px}
+.chip{ /* chip de tarjeta, solo CSS */
+  width:40px;height:30px;border-radius:6px;flex:none;margin-left:12px;
+  background:linear-gradient(135deg,#E5C275,#C9973F 60%,#A87B2E);
+  position:relative;overflow:hidden;
+}
+.chip::before,.chip::after{content:"";position:absolute;background:rgba(90,60,10,.4)}
+.chip::before{left:0;right:0;top:14px;height:1.5px}
+.chip::after{left:19px;top:0;bottom:0;width:1.5px}
+.hero-balance{
+  font-size:34px;                 /* respaldo para Safari sin clamp() */
+  font-size:clamp(30px,8vw,42px);
+  font-weight:800;letter-spacing:-.02em;margin:14px 0 2px;position:relative;
+}
+.hero-balance-label{font-size:12px;color:rgba(255,255,255,.6);letter-spacing:.08em;text-transform:uppercase}
+.hero-grid{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));
+  gap:14px; /* gap en Grid: soportado desde iOS 10.3 */
+  margin-top:20px;position:relative;
+}
+.hero-cell .hero-label{font-size:10px}
+.hero-cell strong{font-size:15px;font-weight:700;display:block;margin-top:2px}
+.badge{
+  display:inline-flex;align-items:center;
+  background:rgba(15,166,120,.22);border:1px solid rgba(46,220,160,.5);
+  color:#7FEFC8;font-size:12px;font-weight:700;
+  padding:4px 12px;border-radius:999px;margin-top:2px;
+}
+.badge.done{background:rgba(201,151,63,.22);border-color:rgba(229,194,117,.5);color:#F0D9A8}
+.badge .dot{width:7px;height:7px;border-radius:50%;background:currentColor;margin-right:6px}
+
+/* ---------- Barra de progreso segmentada ---------- */
+.progress-card{margin-top:18px}
+.progress-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px}
+.progress-head h2{font-size:14px;margin-right:10px}
+.progress-pct{font-size:22px;font-weight:800;color:var(--accent)}
+.segments{display:flex}
+.seg{
+  flex:1;height:14px;border-radius:5px;background:var(--line);margin-left:5px;
+  transition:background .4s ease,box-shadow .4s ease;
+}
+.seg:first-child{margin-left:0}
+.seg.on{background:linear-gradient(180deg,var(--accent),#0B8A63);box-shadow:0 2px 6px rgba(15,166,120,.35)}
+html[data-theme="dark"] .seg.on{box-shadow:0 2px 8px rgba(34,192,143,.3)}
+.progress-sub{margin-top:10px;font-size:12px;color:var(--ink-faint)}
+
+/* ---------- Tarjetas genéricas ---------- */
+.card{
+  background:var(--surface);border:1px solid var(--line);
+  border-radius:16px;box-shadow:var(--shadow-card);
+  padding:16px;margin-top:18px;
+  animation:rise .5s ease both;
+  transition:background .3s ease,border-color .3s ease;
+}
+.card>h2{
+  font-size:12px;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--ink-faint);margin-bottom:14px;font-weight:700;
+  display:flex;align-items:center;
+}
+.card>h2::before{content:"";width:16px;height:2px;background:var(--gold);border-radius:2px;margin-right:8px}
+
+/* ---------- Resumen del crédito ---------- */
+.sum-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.sum-item{
+  background:var(--surface-2);border:1px solid var(--line);
+  border-radius:var(--radius-sm);padding:12px 14px;
+  transition:transform .15s ease,box-shadow .15s ease;
+}
+.sum-label{font-size:11px;color:var(--ink-faint);letter-spacing:.03em;text-transform:uppercase}
+.sum-value{font-size:16px;font-weight:800;margin-top:3px;word-break:break-word}
+.sum-value.acc{color:var(--accent)}
+.sum-value.gold{color:var(--gold)}
+
+/* ---------- Tabla de amortización ---------- */
+.table-scroll{
+  overflow-x:auto;-webkit-overflow-scrolling:touch;
+  margin:0 -16px;padding:0 16px;
+  border-radius:var(--radius-sm);
+}
+table{border-collapse:collapse;width:100%;min-width:760px;font-size:13.5px}
+thead th{
+  position:-webkit-sticky;position:sticky;top:0;z-index:1;
+  text-align:right;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--ink-faint);background:var(--surface);
+  padding:10px 10px;border-bottom:2px solid var(--line);white-space:nowrap;
+}
+thead th:nth-child(1),thead th:nth-child(2),thead th:nth-child(7),thead th:nth-child(8){text-align:left}
+tbody td{
+  padding:10px;border-bottom:1px solid var(--line);
+  text-align:right;white-space:nowrap;color:var(--ink-soft);
+}
+tbody td:nth-child(1){color:var(--ink-faint);font-weight:700;text-align:left}
+tbody td:nth-child(2),tbody td:nth-child(7),tbody td:nth-child(8){text-align:left}
+tbody td:nth-child(6){font-weight:700;color:var(--ink)}
+tbody tr{transition:background .3s ease}
+tr.paid td{color:var(--ink-faint)}
+tr.paid td:nth-child(6){color:var(--ink-faint)}
+tr.paid{background:var(--accent-soft)}
+tr.just-paid{animation:flash .9s ease}
+@keyframes flash{0%{background:var(--accent)}100%{background:var(--accent-soft)}}
+
+.state{display:inline-flex;align-items:center;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px}
+.state.pend{background:var(--surface-2);border:1px solid var(--line);color:var(--ink-faint)}
+.state.ok{background:var(--accent-soft);color:var(--accent)}
+.check{width:14px;height:14px;flex:none}
+.state .check{margin-right:6px}
+.check path{stroke:currentColor;stroke-width:2.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+tr.just-paid .check path{stroke-dasharray:20;stroke-dashoffset:20;animation:draw .5s .2s ease forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+
+/* ---------- Botones ---------- */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;
+  font-size:13.5px;font-weight:700;border-radius:999px;
+  min-height:40px;padding:8px 18px;
+  transition:transform .12s ease,box-shadow .12s ease,opacity .2s ease,background .2s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+.btn svg{margin-right:8px}
+.btn:active{transform:scale(.96)}
+.btn-pay{background:var(--primary);color:#fff;box-shadow:0 3px 10px rgba(12,43,38,.25)}
+html[data-theme="dark"] .btn-pay{background:var(--accent);color:#06231A}
+.btn-pay[disabled]{opacity:.35;cursor:not-allowed;box-shadow:none;transform:none}
+.btn-ghost{border:1.5px solid var(--line);background:var(--surface);color:var(--ink);min-height:46px;padding:10px 20px;flex:1}
+.btn-danger{border:1.5px solid var(--danger);background:var(--danger-soft);color:var(--danger);min-height:46px;padding:10px 20px;flex:1}
+.btn-accent{background:var(--accent);color:#fff;min-height:46px;padding:10px 22px}
+/* Márgenes en lugar de gap de flexbox (gap en flex requiere iOS 14.5) */
+.actions{display:flex;flex-wrap:wrap;margin:13px -5px 0}
+.actions .btn{margin:5px}
+.hint{font-size:11.5px;color:var(--ink-faint);margin-top:8px}
+
+/* ---------- Historial ---------- */
+.hist-empty{font-size:13.5px;color:var(--ink-faint);padding:6px 0}
+.hist-item{
+  display:flex;align-items:center;
+  padding:11px 0;border-bottom:1px solid var(--line);
+  animation:rise .35s ease both;
+}
+.hist-item:last-child{border-bottom:none}
+.hist-ico{
+  width:34px;height:34px;flex:none;border-radius:50%;margin-right:12px;
+  background:var(--accent-soft);color:var(--accent);
+  display:flex;align-items:center;justify-content:center;
+}
+.hist-ico .check{width:16px;height:16px;margin-right:0}
+.hist-body{flex:1;min-width:0}
+.hist-title{font-size:14px;font-weight:700}
+.hist-meta{font-size:12px;color:var(--ink-faint)}
+.hist-amount{font-size:14px;font-weight:800;color:var(--accent);margin-left:12px}
+
+/* ---------- Modal ---------- */
+.overlay{
+  position:fixed;top:0;right:0;bottom:0;left:0;
+  background:rgba(8,20,17,.55);
+  -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);
+  display:none;align-items:center;justify-content:center;padding:20px;z-index:50;
+}
+.overlay.open{display:flex;animation:fade .2s ease}
+.modal{
+  background:var(--surface);border-radius:20px;box-shadow:var(--shadow-hero);
+  max-width:380px;width:100%;padding:24px;animation:pop .22s ease;
+}
+.modal h3{font-size:17px;margin-bottom:8px}
+.modal p{font-size:14px;color:var(--ink-soft)}
+.modal .modal-detail{
+  background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius-sm);
+  padding:10px 14px;margin-top:12px;font-size:13.5px;
+}
+.modal .modal-detail b{float:right}
+.modal-actions{display:flex;margin-top:18px}
+.modal-actions .btn{flex:1;min-height:46px}
+.modal-actions .btn:first-child{margin-right:10px}
+
+/* ---------- Pie ---------- */
+footer{margin-top:28px;text-align:center;font-size:11.5px;color:var(--ink-faint)}
+
+/* ---------- Animaciones base ---------- */
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes pop{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+
+/* ---------- Escritorio (mejora progresiva sobre la base móvil) ---------- */
+@media(min-width:600px){
+  .wrap{padding:0 16px 64px}
+  header{padding-top:18px}
+  .card{padding:20px;border-radius:var(--radius)}
+  .table-scroll{margin:0 -20px;padding:0 20px}
+  .sum-grid{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+  .actions{margin-top:13px}
+}
+/* Efectos hover solo en dispositivos con puntero */
+@media(hover:hover){
+  .sum-item:hover{transform:translateY(-2px);box-shadow:var(--shadow-card)}
+  tbody tr:hover{background:var(--surface-2)}
+  .btn-pay:hover{box-shadow:0 5px 16px rgba(15,166,120,.4)}
+  .btn-ghost:hover{border-color:var(--accent);color:var(--accent)}
+}
+
+/* ---------- Impresión / Exportar PDF ---------- */
+@media print{
+  @page{margin:14mm}
+  body{background:#fff;color:#111}
+  .switch,.actions,.btn,thead th:last-child,tbody td:last-child,.no-print{display:none!important}
+  .hero{box-shadow:none;color:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .card{box-shadow:none;border:1px solid #ccc;break-inside:avoid;margin-top:12px}
+  #cardTable{break-inside:auto}
+  table{min-width:0;width:100%;font-size:11px}
+  thead th{position:static}
+  tr.paid{background:#EAF6F1;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .print-head{display:block!important;font-size:11px;color:#555;margin-top:10px}
+}
+.print-head{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ===================== Encabezado ===================== -->
+  <header>
+    <a href="../index.html" aria-label="Volver al centro financiero" title="Volver al centro financiero"
+       style="display:flex;align-items:center;justify-content:center;width:38px;height:38px;flex:none;border-radius:12px;margin-right:10px;border:1.5px solid rgba(128,128,128,.28);text-decoration:none;color:inherit;font-size:17px;line-height:1;">←</a>
+    <div class="logo" aria-hidden="true"><span>CG</span></div>
+    <div class="brand">
+      <h1>CREDIT · <b>GORDO</b></h1>
+      <p>Banca personal</p>
+    </div>
+    <label class="switch" title="Modo oscuro">
+      <input type="checkbox" id="themeToggle" aria-label="Activar modo oscuro">
+      <span class="slider"></span>
+    </label>
+  </header>
+
+  <!-- La app elimina este aviso al arrancar. Si permanece visible,
+       el visor no está ejecutando JavaScript (p. ej. vista previa
+       restringida): abrir el archivo con Safari o Chrome. -->
+  <div class="js-warn" id="jsWarn">
+    Cargando la aplicación… Si este mensaje no desaparece, el visor actual
+    no ejecuta JavaScript. Abra el archivo directamente en Safari o Chrome.
+  </div>
+
+  <p class="print-head">CREDIT · GORDO — Extracto de crédito generado el <span id="printDate"></span></p>
+
+  <!-- ===================== Tarjeta principal ===================== -->
+  <section class="hero" aria-label="Resumen del crédito">
+    <div class="hero-top">
+      <div>
+        <div class="hero-label">Crédito personal</div>
+        <div class="hero-product" id="heroDeudor">Tomás Upegui Mazo</div>
+      </div>
+      <div class="chip" aria-hidden="true"></div>
+    </div>
+    <div class="hero-balance" id="heroSaldo">$ 14.000.000</div>
+    <div class="hero-balance-label">Saldo pendiente</div>
+    <div class="hero-grid">
+      <div class="hero-cell">
+        <div class="hero-label">Próxima cuota</div>
+        <strong id="heroFecha">15 abril 2026</strong>
+      </div>
+      <div class="hero-cell">
+        <div class="hero-label">Valor</div>
+        <strong class="num" id="heroValor">$ 472.719</strong>
+      </div>
+      <div class="hero-cell">
+        <div class="hero-label">Estado</div>
+        <span class="badge" id="heroEstado"><span class="dot"></span>Al día</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== Progreso ===================== -->
+  <section class="card progress-card">
+    <div class="progress-head">
+      <h2>Progreso del crédito</h2>
+      <span class="progress-pct" id="pct">0%</span>
+    </div>
+    <div class="segments" id="segments" aria-hidden="true"></div>
+    <div class="progress-sub" id="progressSub"></div>
+  </section>
+
+  <!-- ===================== Resumen ===================== -->
+  <section class="card" id="cardResumen">
+    <h2>Resumen del crédito</h2>
+    <div class="sum-grid" id="sumGrid"></div>
+    <div class="actions no-print">
+      <button class="btn btn-ghost" id="btnExport" type="button">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8M5 7l3 3 3-3M3 13h10" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Exportar PDF
+      </button>
+      <button class="btn btn-danger" id="btnReset" type="button">
+        <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M13 4a6 6 0 1 0 1.5 4M13 1v3h-3" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Reiniciar
+      </button>
+    </div>
+    <p class="hint no-print">El PDF se genera con el diálogo de impresión del navegador: elija «Guardar como PDF».</p>
+  </section>
+
+  <!-- ===================== Tabla ===================== -->
+  <section class="card" id="cardTable">
+    <h2>Tabla de amortización · Sistema francés · 6% NA</h2>
+    <div class="table-scroll">
+      <table aria-label="Tabla de amortización">
+        <thead>
+          <tr>
+            <th>N.º</th><th>Fecha</th><th>Saldo inicial</th><th>Interés</th>
+            <th>Capital</th><th>Valor cuota</th><th>Estado</th><th class="no-print">Acción</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+    <p class="hint no-print">Las cuotas se registran en orden: solo la cuota más antigua pendiente puede pagarse.</p>
+  </section>
+
+  <!-- ===================== Historial ===================== -->
+  <section class="card no-print">
+    <h2>Historial de pagos</h2>
+    <div id="histList"><p class="hist-empty">Aún no se han registrado pagos.</p></div>
+  </section>
+
+  <footer>
+    CREDIT · GORDO — entidad ficticia · Documento de control personal · Los datos se guardan únicamente en este dispositivo.
+  </footer>
+</div>
+
+<!-- ===================== Modal de confirmación ===================== -->
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal">
+    <h3 id="modalTitle">Confirmar</h3>
+    <p id="modalText"></p>
+    <div class="modal-detail" id="modalDetail" hidden></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="modalCancel" type="button">Cancelar</button>
+      <button class="btn btn-accent" id="modalOk" type="button">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   CREDIT · GORDO — Lógica de la aplicación
+   Escrita íntegramente en ES5 por compatibilidad con Safari iOS
+   (sin const/let, arrow functions, template literals, spread,
+   destructuring, async/await, Promise, ??, ?., replaceAll).
+   Cada módulo de render está aislado: si uno falla, el resto
+   de la aplicación sigue funcionando.
+   ============================================================ */
+(function () {
+  "use strict";
+
+  /* ----------------------------------------------------------
+     0) REPORTE DE ERRORES
+     Nunca se silencia una excepción: en producción se envía a
+     console.error; si existe la capa de depuración (versión
+     DEBUG), se muestra en la consola flotante en pantalla.
+     ---------------------------------------------------------- */
+  function reportar(contexto, err) {
+    try {
+      if (window.__CG_DEBUG__) {
+        window.__CG_DEBUG__.log("error", contexto, err);
+      } else if (window.console && console.error) {
+        console.error("[CREDIT-GORDO] " + contexto, err);
+      }
+    } catch (e2) {
+      /* Último recurso: el propio canal de reporte falló.
+         No se puede hacer nada más sin arriesgar recursión. */
+    }
+  }
+  function trazar(contexto, mensaje) {
+    try {
+      if (window.__CG_DEBUG__) window.__CG_DEBUG__.log("ok", contexto, mensaje);
+    } catch (e2) { /* canal de traza no disponible; irrelevante en producción */ }
+  }
+
+  /* ----------------------------------------------------------
+     1) DATOS DEL CRÉDITO (inmutables)
+     Capital $14.000.000 · 6% NA (0,5% mensual) · Cuota $472.719
+     33 cuotas, día 15 de cada mes desde abril de 2026.
+     La cuota 33 se ajusta al saldo final ($62.762) para cerrar en cero.
+     ---------------------------------------------------------- */
+  var CREDITO = {
+    deudor: "Tomás Upegui Mazo",
+    capital: 14000000,
+    tasaMensual: 0.06 / 12,
+    cuota: 472719,
+    numCuotas: 33,
+    inicioAnio: 2026,
+    inicioMes: 4 // abril
+  };
+  if (Object.freeze) { CREDITO = Object.freeze(CREDITO); }
+
+  var MESES = ["enero","febrero","marzo","abril","mayo","junio",
+               "julio","agosto","septiembre","octubre","noviembre","diciembre"];
+
+  /** Genera la tabla de amortización de forma determinista (enteros COP). */
+  function generarTabla() {
+    var filas = [];
+    var saldo = CREDITO.capital;
+    var anio = CREDITO.inicioAnio;
+    var mes = CREDITO.inicioMes;
+    for (var n = 1; n <= CREDITO.numCuotas; n++) {
+      var interes = Math.round(saldo * CREDITO.tasaMensual);
+      var esUltima = (n === CREDITO.numCuotas);
+      var capital = esUltima ? saldo : CREDITO.cuota - interes;
+      var valor = esUltima ? saldo + interes : CREDITO.cuota;
+      filas.push({
+        n: n,
+        fecha: "15 " + MESES[mes - 1] + " " + anio,
+        saldoInicial: saldo,
+        interes: interes,
+        capital: capital,
+        valor: valor,
+        saldoFinal: saldo - capital
+      });
+      saldo -= capital;
+      mes++;
+      if (mes > 12) { mes = 1; anio++; }
+    }
+    return filas;
+  }
+  var TABLA = generarTabla();
+  var TOTAL_INTERESES = 0;
+  for (var ti = 0; ti < TABLA.length; ti++) TOTAL_INTERESES += TABLA[ti].interes;
+  var TOTAL_CREDITO = CREDITO.capital + TOTAL_INTERESES;
+
+  /* ----------------------------------------------------------
+     2) FORMATO DE MONEDA — punto crítico en Safari
+     Intl.NumberFormat con style:"currency" y maximumFractionDigits:0
+     SIN minimumFractionDigits lanza RangeError en WebKit (el mínimo
+     por defecto de COP es 2 > 0). Se declaran ambos límites, se hace
+     una prueba de humo y, si aun así falla, se usa un formateador
+     manual determinista con separador de miles «.».
+     ---------------------------------------------------------- */
+  function formatearManual(v) {
+    var neg = v < 0;
+    var s = String(Math.round(Math.abs(Number(v) || 0)));
+    var out = "";
+    while (s.length > 3) {
+      out = "." + s.slice(-3) + out;
+      s = s.slice(0, -3);
+    }
+    out = s + out;
+    return (neg ? "-" : "") + "$ " + out;
+  }
+  function crearFormateador() {
+    try {
+      if (!window.Intl || !Intl.NumberFormat) {
+        throw new Error("Intl.NumberFormat no disponible");
+      }
+      var f = new Intl.NumberFormat("es-CO", {
+        style: "currency",
+        currency: "COP",
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 0
+      });
+      var prueba = f.format(1234567); // prueba de humo
+      if (typeof prueba !== "string" || prueba.indexOf("1") === -1) {
+        throw new Error("Resultado de formato inesperado: " + prueba);
+      }
+      return function (v) { return f.format(v); };
+    } catch (e) {
+      reportar("crearFormateador → se activa el formateador manual", e);
+      return formatearManual;
+    }
+  }
+  var COP = crearFormateador();
+
+  /** Fecha y hora manuales: sin toLocaleTimeString (ICU variable en iOS). */
+  function fmtFechaHora(ts) {
+    var d = new Date(ts);
+    var h = d.getHours();
+    var m = d.getMinutes();
+    return {
+      fecha: d.getDate() + " " + MESES[d.getMonth()] + " " + d.getFullYear(),
+      hora: (h < 10 ? "0" : "") + h + ":" + (m < 10 ? "0" : "") + m
+    };
+  }
+
+  /* ----------------------------------------------------------
+     3) PERSISTENCIA
+     La app Archivos (QuickLook) puede lanzar SecurityError con el
+     simple acceso a window.localStorage. Se hace una prueba real de
+     escritura al arranque; si falla, se informa y se conmuta a un
+     almacén en memoria válido durante la sesión.
+     ---------------------------------------------------------- */
+  var STORE_KEY = "cg_credito_v1";
+  var THEME_KEY = "cg_theme";
+  var memStore = {};
+
+  function probarLocalStorage() {
+    try {
+      var k = "__cg_prueba__";
+      window.localStorage.setItem(k, "1");
+      window.localStorage.removeItem(k);
+      return true;
+    } catch (e) {
+      reportar("localStorage bloqueado → almacenamiento en memoria (solo esta sesión)", e);
+      return false;
+    }
+  }
+  var LS_OK = probarLocalStorage();
+  trazar("almacenamiento", LS_OK ? "localStorage disponible" : "modo memoria de sesión");
+
+  var store = {
+    get: function (k) {
+      if (LS_OK) {
+        try { return window.localStorage.getItem(k); }
+        catch (e) { reportar("store.get(" + k + ")", e); }
+      }
+      return (k in memStore) ? memStore[k] : null;
+    },
+    set: function (k, v) {
+      if (LS_OK) {
+        try { window.localStorage.setItem(k, v); }
+        catch (e) { reportar("store.set(" + k + ")", e); }
+      }
+      memStore[k] = v;
+    },
+    del: function (k) {
+      if (LS_OK) {
+        try { window.localStorage.removeItem(k); }
+        catch (e) { reportar("store.del(" + k + ")", e); }
+      }
+      delete memStore[k];
+    }
+  };
+
+  function esEntero(x) {
+    return typeof x === "number" && isFinite(x) && Math.floor(x) === x;
+  }
+
+  /** Estado: lista de pagos { n, ts } consecutivos desde la cuota 1. */
+  function cargarEstado() {
+    try {
+      var raw = store.get(STORE_KEY);
+      if (!raw) return [];
+      var data = JSON.parse(raw);
+      if (!(data instanceof Array)) return [];
+      var limpio = [];
+      var vistos = {};
+      for (var i = 0; i < data.length; i++) {
+        var p = data[i];
+        var n = Number(p && p.n);
+        if (esEntero(n) && n >= 1 && n <= CREDITO.numCuotas && !vistos[n]) {
+          vistos[n] = true;
+          limpio.push({ n: n, ts: Number(p.ts) || (new Date()).getTime() });
+        }
+      }
+      limpio.sort(function (a, b) { return a.n - b.n; });
+      // Consistencia: los pagos deben ser consecutivos 1..k
+      var consecutivos = [];
+      for (var j = 0; j < limpio.length; j++) {
+        if (limpio[j].n === j + 1) consecutivos.push(limpio[j]);
+        else break;
+      }
+      return consecutivos;
+    } catch (e) {
+      reportar("cargarEstado → estado corrupto, se parte de cero", e);
+      return [];
+    }
+  }
+  var pagos = cargarEstado();
+  function guardarEstado() {
+    try { store.set(STORE_KEY, JSON.stringify(pagos)); }
+    catch (e) { reportar("guardarEstado", e); }
+  }
+
+  /* ----------------------------------------------------------
+     4) UTILIDADES DOM
+     ---------------------------------------------------------- */
+  function $(id) { return document.getElementById(id); }
+
+  /** Sustituto de closest('button[data-n]') compatible con WebKit antiguo. */
+  function buscarBotonPagar(el) {
+    while (el && el !== document) {
+      if (el.tagName === "BUTTON" && el.getAttribute && el.getAttribute("data-n")) {
+        return el;
+      }
+      el = el.parentNode;
+    }
+    return null;
+  }
+
+  /* ----------------------------------------------------------
+     5) MÉTRICAS DERIVADAS
+     ---------------------------------------------------------- */
+  function metricas() {
+    var nPagadas = pagos.length;
+    var capPagado = 0, intPagado = 0, totalPagado = 0;
+    for (var i = 0; i < nPagadas; i++) {
+      capPagado += TABLA[i].capital;
+      intPagado += TABLA[i].interes;
+      totalPagado += TABLA[i].valor;
+    }
+    return {
+      nPagadas: nPagadas,
+      nPendientes: CREDITO.numCuotas - nPagadas,
+      capPagado: capPagado,
+      capPendiente: CREDITO.capital - capPagado,
+      intPagado: intPagado,
+      intPendiente: TOTAL_INTERESES - intPagado,
+      totalPagado: totalPagado,
+      totalRestante: TOTAL_CREDITO - totalPagado,
+      pct: Math.round(nPagadas / CREDITO.numCuotas * 100),
+      proxima: nPagadas < CREDITO.numCuotas ? TABLA[nPagadas] : null,
+      ultima: nPagadas > 0 ? pagos[nPagadas - 1] : null
+    };
+  }
+
+  /* ----------------------------------------------------------
+     6) RENDER — cada módulo aislado con try/catch
+     ---------------------------------------------------------- */
+  var CHECK_SVG = '<svg class="check" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 5"/></svg>';
+
+  function renderHero(m) {
+    $("heroSaldo").innerHTML = COP(m.capPendiente);
+    if (m.proxima) {
+      $("heroFecha").innerHTML = m.proxima.fecha;
+      $("heroValor").innerHTML = COP(m.proxima.valor);
+      $("heroEstado").innerHTML = '<span class="dot"></span>Al día';
+      $("heroEstado").className = "badge";
+    } else {
+      $("heroFecha").innerHTML = "&mdash;";
+      $("heroValor").innerHTML = COP(0);
+      $("heroEstado").innerHTML = '<span class="dot"></span>Crédito cancelado';
+      $("heroEstado").className = "badge done";
+    }
+  }
+
+  function renderProgreso(m) {
+    $("pct").innerHTML = m.pct + "%";
+    var NSEG = 10;
+    var llenos = Math.round(m.nPagadas / CREDITO.numCuotas * NSEG);
+    var html = "";
+    for (var i = 0; i < NSEG; i++) {
+      html += '<div class="seg' + (i < llenos ? " on" : "") + '"></div>';
+    }
+    $("segments").innerHTML = html;
+    $("progressSub").innerHTML =
+      m.nPagadas + " de " + CREDITO.numCuotas + " cuotas pagadas · " +
+      COP(m.totalPagado) + " abonados de " + COP(TOTAL_CREDITO);
+  }
+
+  function renderResumen(m) {
+    var fh = m.ultima ? fmtFechaHora(m.ultima.ts) : null;
+    var ultimaTxt = fh ? ("Cuota " + m.ultima.n + " · " + fh.fecha) : "Ninguna";
+    var items = [
+      ["Capital inicial", COP(CREDITO.capital), ""],
+      ["Capital pagado", COP(m.capPagado), "acc"],
+      ["Capital pendiente", COP(m.capPendiente), ""],
+      ["Intereses pagados", COP(m.intPagado), "acc"],
+      ["Intereses pendientes", COP(m.intPendiente), ""],
+      ["Cuotas pagadas", m.nPagadas + " de " + CREDITO.numCuotas, "acc"],
+      ["Cuotas faltantes", String(m.nPendientes), ""],
+      ["Total pagado", COP(m.totalPagado), "acc"],
+      ["Total restante", COP(m.totalRestante), "gold"],
+      ["Próxima cuota", m.proxima ? m.proxima.fecha : "&mdash;", ""],
+      ["Última cuota pagada", ultimaTxt, ""]
+    ];
+    var html = "";
+    for (var i = 0; i < items.length; i++) {
+      html += '<div class="sum-item"><div class="sum-label">' + items[i][0] +
+              '</div><div class="sum-value ' + items[i][2] + '">' + items[i][1] +
+              '</div></div>';
+    }
+    $("sumGrid").innerHTML = html;
+  }
+
+  function renderTabla(m, justPaidN) {
+    var html = "";
+    for (var i = 0; i < TABLA.length; i++) {
+      var f = TABLA[i];
+      var pagada = f.n <= m.nPagadas;
+      var esSiguiente = f.n === m.nPagadas + 1;
+      var estado = pagada
+        ? '<span class="state ok">' + CHECK_SVG + 'Pagada</span>'
+        : '<span class="state pend">Pendiente</span>';
+      var accion = pagada
+        ? '<button class="btn btn-pay" type="button" disabled>Pagar</button>'
+        : '<button class="btn btn-pay" type="button" data-n="' + f.n + '"' +
+          (esSiguiente ? "" : " disabled") +
+          ' aria-label="Pagar cuota ' + f.n + '">Pagar</button>';
+      var cls = (pagada ? "paid" : "") + (f.n === justPaidN ? " just-paid" : "");
+      cls = cls.replace(/^\s+|\s+$/g, "");
+      html += "<tr" + (cls ? ' class="' + cls + '"' : "") + ">" +
+        "<td>" + f.n + "</td><td>" + f.fecha + "</td>" +
+        "<td>" + COP(f.saldoInicial) + "</td>" +
+        "<td>" + COP(f.interes) + "</td>" +
+        "<td>" + COP(f.capital) + "</td>" +
+        "<td>" + COP(f.valor) + "</td>" +
+        "<td>" + estado + '</td><td class="no-print">' + accion + "</td></tr>";
+    }
+    $("tbody").innerHTML = html;
+  }
+
+  function renderHistorial() {
+    var cont = $("histList");
+    if (pagos.length === 0) {
+      cont.innerHTML = '<p class="hist-empty">Aún no se han registrado pagos.</p>';
+      return;
+    }
+    var lista = pagos.slice().reverse();
+    var html = "";
+    for (var i = 0; i < lista.length; i++) {
+      var p = lista[i];
+      var f = TABLA[p.n - 1];
+      var fh = fmtFechaHora(p.ts);
+      html += '<div class="hist-item">' +
+        '<div class="hist-ico">' + CHECK_SVG + '</div>' +
+        '<div class="hist-body">' +
+          '<div class="hist-title">Cuota ' + p.n + ' pagada</div>' +
+          '<div class="hist-meta">' + fh.fecha + ' · ' + fh.hora + '</div>' +
+        '</div>' +
+        '<div class="hist-amount num">' + COP(f.valor) + '</div>' +
+      '</div>';
+    }
+    cont.innerHTML = html;
+  }
+
+  /** Orquestador tolerante a fallos: cada módulo se aísla. */
+  function renderTodo(justPaidN) {
+    var m;
+    try {
+      m = metricas();
+    } catch (e) {
+      reportar("metricas", e);
+      return;
+    }
+    try { renderHero(m); trazar("renderHero", "OK"); }
+    catch (e1) { reportar("renderHero", e1); }
+    try { renderProgreso(m); trazar("renderProgreso", "OK"); }
+    catch (e2) { reportar("renderProgreso", e2); }
+    try { renderResumen(m); trazar("renderResumen", "OK"); }
+    catch (e3) { reportar("renderResumen", e3); }
+    try { renderTabla(m, justPaidN); trazar("renderTabla", TABLA.length + " filas"); }
+    catch (e4) { reportar("renderTabla", e4); }
+    try { renderHistorial(); trazar("renderHistorial", pagos.length + " pagos"); }
+    catch (e5) { reportar("renderHistorial", e5); }
+  }
+
+  /* ----------------------------------------------------------
+     7) MODAL DE CONFIRMACIÓN (callback, sin Promise)
+     ---------------------------------------------------------- */
+  function confirmar(opts, alTerminar) {
+    try {
+      $("modalTitle").innerHTML = opts.titulo;
+      $("modalText").innerHTML = opts.texto;
+      var det = $("modalDetail");
+      if (opts.detalleHTML) {
+        det.innerHTML = opts.detalleHTML;
+        det.removeAttribute("hidden");
+        det.style.display = ""; // respaldo si [hidden] no aplica
+      } else {
+        det.innerHTML = "";
+        det.setAttribute("hidden", "hidden");
+        det.style.display = "none";
+      }
+      var ok = $("modalOk");
+      ok.innerHTML = opts.okLabel || "Confirmar";
+      ok.className = "btn " + (opts.peligro ? "btn-danger" : "btn-accent");
+      $("overlay").className = "overlay open";
+
+      var terminado = false;
+      function cerrar(res) {
+        if (terminado) return;
+        terminado = true;
+        $("overlay").className = "overlay";
+        ok.onclick = null;
+        $("modalCancel").onclick = null;
+        $("overlay").onclick = null;
+        document.onkeydown = null;
+        alTerminar(res);
+      }
+      ok.onclick = function () { cerrar(true); };
+      $("modalCancel").onclick = function () { cerrar(false); };
+      $("overlay").onclick = function (e) {
+        var ev = e || window.event;
+        var objetivo = ev.target || ev.srcElement;
+        if (objetivo === $("overlay")) cerrar(false);
+      };
+      document.onkeydown = function (e) {
+        var ev = e || window.event;
+        if (ev.key === "Escape" || ev.keyCode === 27) cerrar(false);
+      };
+      try { ok.focus(); } catch (ef) { reportar("confirmar → focus", ef); }
+    } catch (e) {
+      reportar("confirmar", e);
+      alTerminar(false);
+    }
+  }
+
+  /* ----------------------------------------------------------
+     8) ACCIONES
+     ---------------------------------------------------------- */
+  function pagarCuota(n) {
+    var m = metricas();
+    // Guardas de consistencia: solo la siguiente cuota pendiente, una sola vez.
+    if (n !== m.nPagadas + 1) return;
+    for (var i = 0; i < pagos.length; i++) if (pagos[i].n === n) return;
+    var f = TABLA[n - 1];
+    confirmar({
+      titulo: "Pagar cuota " + n,
+      texto: "¿Está seguro que desea registrar esta cuota como pagada?",
+      detalleHTML:
+        "Fecha programada <b>" + f.fecha + "</b><br>" +
+        'Interés <b class="num">' + COP(f.interes) + "</b><br>" +
+        'Capital <b class="num">' + COP(f.capital) + "</b><br>" +
+        'Valor cuota <b class="num">' + COP(f.valor) + "</b>",
+      okLabel: "Registrar pago"
+    }, function (ok) {
+      if (!ok) return;
+      pagos.push({ n: n, ts: (new Date()).getTime() });
+      guardarEstado();
+      renderTodo(n);
+    });
+  }
+
+  function reiniciar() {
+    confirmar({
+      titulo: "Reiniciar crédito",
+      texto: "Se borrará todo el historial de pagos registrado en este dispositivo. Esta acción no se puede deshacer.",
+      okLabel: "Borrar todo",
+      peligro: true
+    }, function (ok) {
+      if (!ok) return;
+      pagos = [];
+      store.del(STORE_KEY);
+      renderTodo();
+    });
+  }
+
+  function exportarPDF() {
+    try {
+      var fh = fmtFechaHora((new Date()).getTime());
+      $("printDate").innerHTML = fh.fecha + ", " + fh.hora;
+      window.print();
+    } catch (e) {
+      reportar("exportarPDF", e);
+    }
+  }
+
+  /* ----------------------------------------------------------
+     9) TEMA (claro / oscuro)
+     ---------------------------------------------------------- */
+  function aplicarTema(t) {
+    try {
+      document.documentElement.setAttribute("data-theme", t);
+      $("themeToggle").checked = (t === "dark");
+      store.set(THEME_KEY, t);
+    } catch (e) {
+      reportar("aplicarTema", e);
+    }
+  }
+
+  /* ----------------------------------------------------------
+     10) INICIALIZACIÓN — cada subsistema aislado
+     ---------------------------------------------------------- */
+  function iniciar() {
+    // Retirar el aviso de "JavaScript no disponible"
+    try {
+      var warn = $("jsWarn");
+      if (warn && warn.parentNode) warn.parentNode.removeChild(warn);
+    } catch (eW) { reportar("iniciar → jsWarn", eW); }
+
+    // Tema guardado o preferencia del sistema (matchMedia protegido)
+    try {
+      var guardado = store.get(THEME_KEY);
+      var prefiereOscuro = false;
+      try {
+        prefiereOscuro = !!(window.matchMedia &&
+          window.matchMedia("(prefers-color-scheme: dark)").matches);
+      } catch (eM) { reportar("iniciar → matchMedia", eM); }
+      aplicarTema(guardado === "dark" || guardado === "light"
+        ? guardado
+        : (prefiereOscuro ? "dark" : "light"));
+      $("themeToggle").onchange = function () {
+        aplicarTema(this.checked ? "dark" : "light");
+      };
+    } catch (eT) { reportar("iniciar → tema", eT); }
+
+    // Delegación de eventos para los botones Pagar (sin closest/dataset)
+    try {
+      $("tbody").onclick = function (e) {
+        var ev = e || window.event;
+        var btn = buscarBotonPagar(ev.target || ev.srcElement);
+        if (btn && !btn.disabled) {
+          pagarCuota(parseInt(btn.getAttribute("data-n"), 10));
+        }
+      };
+      $("btnReset").onclick = reiniciar;
+      $("btnExport").onclick = exportarPDF;
+    } catch (eL) { reportar("iniciar → listeners", eL); }
+
+    renderTodo();
+    trazar("iniciar", "Aplicación inicializada correctamente");
+    window.__CG_BOOT_OK__ = true;
+  }
+
+  // Arranque robusto: funciona tanto si el DOM ya está listo
+  // como si el script se evalúa antes de DOMContentLoaded.
+  try {
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", function () {
+        try { iniciar(); } catch (e) { reportar("iniciar", e); }
+      });
+    } else {
+      iniciar();
+    }
+  } catch (e) {
+    reportar("arranque", e);
+  }
+})();
+</script>
+</body>
+</html>
